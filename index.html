@@ -5,7 +5,60 @@ function valorInput(id){const el=document.getElementById(id);return el?String(el
 function passaFiltros(x,prefix){const ano=valorInput(prefix+'Ano');const meses=valoresSelecionados(prefix+'Mes');const pedido=valorInput(prefix+'Pedido');const cliente=valorInput(prefix+'Cliente');const material=valorInput(prefix+'Material');const cnpj=valorInput(prefix+'Cnpj');const status=valorInput(prefix+'Status');if(ano&&String(x['Ano']??'').toLowerCase()!==ano)return false;if(meses.length&&!meses.includes('__todos__')&&!meses.includes(String(x['Mês']??'').toLowerCase()))return false;return String(x['Número do Pedido']??'').toLowerCase().includes(pedido)&&String(x['Descrição Cliente']??'').toLowerCase().includes(cliente)&&String(x['Texto breve material']??x['Material']??'').toLowerCase().includes(material)&&String(x['CNPJ']??'').toLowerCase().includes(cnpj)&&String(x['Status']??'').toLowerCase().includes(status);}
 function listaFiltrada(prefix){return vendedor.filter(x=>passaFiltros(x,prefix));}
 function atualizarCards(lista){const total=lista.reduce((a,b)=>a+Number(b['Valor comissão']||0),0);document.getElementById('kpiTotal').innerText=moeda(total);document.getElementById('totalReceber').innerText='TOTAL A RECEBER: '+moeda(total);document.getElementById('kpiPedidos').innerText=new Set(lista.map(x=>x['Número do Pedido'])).size;document.getElementById('kpiClientes').innerText=new Set(lista.map(x=>x['Descrição Cliente'])).size;document.getElementById('kpiCnpjs').innerText=new Set(lista.map(x=>x['CNPJ'])).size;}
-function renderNf(lista){const consolidado={};lista.forEach(x=>{const pedido=x['Número do Pedido']||'';const cnpj=x['CNPJ']||'';const chave=`${pedido}|${cnpj}`;if(!consolidado[chave])consolidado[chave]={descricaoCD:x['Descrição CD']||'',pedido,cnpj,statuses:new Set(),comissao:0};consolidado[chave].statuses.add(String(x['Status']||''));consolidado[chave].comissao+=Number(x['Valor comissão']||0);});document.getElementById('nfBody').innerHTML=Object.values(consolidado).map(x=>`<tr><td>${x.descricaoCD}</td><td>${x.pedido}</td><td>${x.cnpj}</td><td>${Array.from(x.statuses).filter(Boolean).join(', ')}</td><td>${moeda(x.comissao)}</td></tr>`).join('');}
+function formatarData(data){
+    if(!data) return '';
+
+    // Se vier como data do Excel
+    if(typeof data === 'number'){
+        const excelDate = new Date((data - 25569) * 86400 * 1000);
+        return excelDate.toLocaleDateString('pt-BR');
+    }
+
+    // Se vier como texto/data
+    const d = new Date(data);
+
+    if(!isNaN(d)){
+        return d.toLocaleDateString('pt-BR');
+    }
+
+    return data;
+}
+
+function renderNf(lista){
+    const consolidado={};
+
+    lista.forEach(x=>{
+        const pedido=x['Número do Pedido']||'';
+        const cnpj=x['CNPJ']||'';
+        const chave=`${pedido}|${cnpj}`;
+
+        if(!consolidado[chave]){
+            consolidado[chave]={
+                descricaoCD:x['Descrição CD']||'',
+                pedido,
+                cnpj,
+                dataPagamento:x['Data Pagamento']||'',
+                statuses:new Set(),
+                comissao:0
+            };
+        }
+
+        consolidado[chave].statuses.add(String(x['Status']||''));
+        consolidado[chave].comissao+=Number(x['Valor comissão']||0);
+    });
+
+    document.getElementById('nfBody').innerHTML=
+        Object.values(consolidado).map(x=>`
+            <tr>
+                <td>${x.descricaoCD}</td>
+                <td>${x.pedido}</td>
+                <td>${x.cnpj}</td>
+                <td>${formatarData(x.dataPagamento)}</td>
+                <td>${Array.from(x.statuses).filter(Boolean).join(', ')}</td>
+                <td>${moeda(x.comissao)}</td>
+            </tr>
+        `).join('');
+}
 function atualizarTabelas(lista){renderNf(lista);montaDetalhes(lista);}
 function render(lista){const nome=lista[0]?lista[0]['Vendedor Padrão']||'':'';document.getElementById('representante').innerHTML='<strong>'+nome+'</strong>';atualizarCards(lista);atualizarTabelas(lista);}
 function filtrar(){const lista=listaFiltrada('f');atualizarCards(lista);atualizarTabelas(lista);}
