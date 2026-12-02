@@ -1,16 +1,1302 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portal de Comissões V9</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script><style>body{background:#f4f6f9}.container-main{max-width:1400px;margin:auto}#dashboard{display:none}.card-kpi{background:#0F172A;color:#fff;border-radius:12px;border:none}.kpi{color:#60A5FA;font-size:24px;font-weight:700}.table{font-size:13px}thead th{position:sticky;top:0;background:#0F172A;color:#fff}.topbar button{margin-left:8px}</style></head><body><div class="container-main p-3"><div id="login" class="col-md-4 mx-auto mt-5"><div class="card p-4 shadow"><h3>Portal de Comissões</h3><input id="codigo" class="form-control my-3" placeholder="Código do vendedor"><button class="btn btn-primary" onclick="entrar()">Entrar</button></div></div><div id="dashboard"><div class="d-flex justify-content-between align-items-center mb-3"><div><h2>Portal de Comissões</h2><div id="representante"></div></div><div class="topbar"><button class="btn btn-success" onclick="baixarMinhaBase()">📥 Baixar Minha Base</button><button class="btn btn-secondary" onclick="location.reload()">🔄 Trocar Vendedor</button></div></div><div class="row g-2 mb-3"><div class="col"><div class="card card-kpi p-2"><small>Comissão</small><div id="kpiTotal" class="kpi"></div></div></div><div class="col"><div class="card card-kpi p-2"><small>Pedidos</small><div id="kpiPedidos" class="kpi"></div></div></div><div class="col"><div class="card card-kpi p-2"><small>Clientes</small><div id="kpiClientes" class="kpi"></div></div></div><div class="col"><div class="card card-kpi p-2"><small>CNPJs</small><div id="kpiCnpjs" class="kpi"></div></div></div></div><ul class="nav nav-tabs"><li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#nf">EMITIR NF</button></li><li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#det">DETALHES</button></li></ul><div class="tab-content bg-white border p-3"><div class="tab-pane fade show active" id="nf"><h3 class="text-success mb-3" id="totalReceber"></h3><div class="d-flex justify-content-end mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#nfFiltros" aria-expanded="false" aria-controls="nfFiltros">Filtros</button></div><div class="collapse" id="nfFiltros"><div class="row g-2 mb-3"><div class="col-1"><select id="nfAno" class="form-select" onchange="ajustarMeses('nfMes');filtrarNf()"><option value="">Ano</option></select></div><div class="col-2"><select id="nfMes" class="form-select" multiple onchange="filtrarNf()"><option value="">Mês</option></select></div><div class="col"><input id="nfPedido" class="form-control" placeholder="Pedido" onkeyup="filtrarNf()"></div><div class="col"><input id="nfCliente" class="form-control" placeholder="Cliente" onkeyup="filtrarNf()"></div><div class="col"><input id="nfMaterial" class="form-control" placeholder="Material" onkeyup="filtrarNf()"></div><div class="col"><input id="nfCnpj" class="form-control" placeholder="CNPJ" onkeyup="filtrarNf()"></div><div class="col"><input id="nfStatus" class="form-control" placeholder="Status" onkeyup="filtrarNf()"></div></div></div><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Descrição CD</th><th>Número do Pedido</th><th>CNPJ</th><th>STATUS</th><th>Comissão</th></tr></thead><tbody id="nfBody"></tbody></table></div></div><div class="tab-pane fade" id="det"><div class="d-flex justify-content-end mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#detFiltros" aria-expanded="false" aria-controls="detFiltros">Filtros</button></div><div class="collapse" id="detFiltros"><div class="row g-2 mb-3"><div class="col-1"><select id="fAno" class="form-select" onchange="ajustarMeses('fMes');filtrar()"><option value="">Ano</option></select></div><div class="col-2"><select id="fMes" class="form-select" multiple onchange="filtrar()"><option value="">Mês</option></select></div><div class="col"><input id="fPedido" class="form-control" placeholder="Pedido" onkeyup="filtrar()"></div><div class="col"><input id="fCliente" class="form-control" placeholder="Cliente" onkeyup="filtrar()"></div><div class="col"><input id="fMaterial" class="form-control" placeholder="Material" onkeyup="filtrar()"></div><div class="col"><input id="fCnpj" class="form-control" placeholder="CNPJ" onkeyup="filtrar()"></div><div class="col"><input id="fStatus" class="form-control" placeholder="Status" onkeyup="filtrar()"></div></div></div><div class="table-responsive"><table class="table table-bordered table-hover"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div></div></div></div><script>let dados=[];let vendedor=[];let anos=[],meses=[];fetch('Resumo Comissões.xlsx').catch(()=>fetch('ResumoComissões.xlsx')).then(r=>r.arrayBuffer()).then(b=>{const wb=XLSX.read(b,{type:'array'});dados=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);});const moeda=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});function entrar(){const cod=document.getElementById('codigo').value.trim();vendedor=dados.filter(x=>String(x.Vendedor)===cod);if(!vendedor.length){alert('Vendedor não encontrado');return;}document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block';montaFiltrosAnoMes();render(vendedor);}function montaFiltrosAnoMes(){const anosSet=new Set(vendedor.map(x=>x['Ano']).filter(a=>a!==undefined&&a!==null&&a!==''));anos=[...anosSet].sort((a,b)=>b-a);document.getElementById('fAno').innerHTML='<option value="">Ano</option>'+anos.map(a=>`<option value="${a}">${a}</option>`).join('');const mesesSet=new Set(vendedor.map(x=>x['Mês']).filter(m=>m!==undefined&&m!==null&&m!==''));const ordemMeses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];meses=[...mesesSet].sort((a,b)=>ordemMeses.indexOf(a)-ordemMeses.indexOf(b));document.getElementById('fMes').innerHTML='<option value="">Mês</option>'+meses.map(m=>`<option value="${m}">${m}</option>`).join('');document.getElementById('nfAno').innerHTML=document.getElementById('fAno').innerHTML;document.getElementById('nfMes').innerHTML=document.getElementById('fMes').innerHTML;}function render(lista){document.getElementById('representante').innerHTML='<strong>'+(lista[0]['Vendedor Padrão']||'')+'</strong>';const total=lista.reduce((a,b)=>a+Number(b['Valor comissão']||0),0);kpiTotal.innerText=moeda(total);totalReceber.innerText='TOTAL A RECEBER: '+moeda(total);kpiPedidos.innerText=new Set(lista.map(x=>x['Número do Pedido'])).size;kpiClientes.innerText=new Set(lista.map(x=>x['Descrição Cliente'])).size;kpiCnpjs.innerText=new Set(lista.map(x=>x['CNPJ'])).size;const consolidado={};lista.forEach(x=>{const pedido=x['Número do Pedido']||'';const cnpj=x['CNPJ']||'';const chave=`${pedido}|${cnpj}`;if(!consolidado[chave]){consolidado[chave]={descricaoCD:x['Descrição CD']||'',pedido,cnpj,comissao:0};}consolidado[chave].comissao+=Number(x['Valor comissão']||0);});nfBody.innerHTML=Object.values(consolidado).map(x=>`<tr><td>${x.descricaoCD}</td><td>${x.pedido}</td><td>${x.cnpj}</td><td>${moeda(x.comissao)}</td></tr>`).join('');montaDetalhes(lista);}function montaDetalhes(lista){if(!lista.length){thead.innerHTML='';tbody.innerHTML='';return;}thead.innerHTML='<tr>'+Object.keys(lista[0]).map(c=>'<th>'+c+'</th>').join('')+'</tr>';tbody.innerHTML=lista.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');}function filtrar(){const anoFiltro=fAno.value;const mesFiltro=fMes.value;const p=fPedido.value.toLowerCase(),c=fCliente.value.toLowerCase(),m=fMaterial.value.toLowerCase(),cn=fCnpj.value.toLowerCase(),s=fStatus.value.toLowerCase();let f=vendedor.filter(x=>{if(anoFiltro&&x['Ano']!==undefined&&String(x['Ano'])!==anoFiltro)return false;if(mesFiltro&&x['Mês']!==undefined&&String(x['Mês']).toLowerCase()!==mesFiltro.toLowerCase())return false;return String(x['Número do Pedido']||'').toLowerCase().includes(p)&&String(x['Descrição Cliente']||'').toLowerCase().includes(c)&&String(x['Texto breve material']||'').toLowerCase().includes(m)&&String(x['CNPJ']||'').toLowerCase().includes(cn)&&String(x['Status']||'').toLowerCase().includes(s);});const total=f.reduce((a,b)=>a+Number(b['Valor comissão']||0),0);kpiTotal.innerText=moeda(total);totalReceber.innerText='TOTAL A RECEBER: '+moeda(total);kpiPedidos.innerText=new Set(f.map(x=>x['Número do Pedido'])).size;kpiClientes.innerText=new Set(f.map(x=>x['Descrição Cliente'])).size;kpiCnpjs.innerText=new Set(f.map(x=>x['CNPJ'])).size;montaDetalhes(f);}function renderNf(lista){const consolidado={};lista.forEach(x=>{const pedido=x['Número do Pedido']||'';const cnpj=x['CNPJ']||'';const chave=`${pedido}|${cnpj}`;if(!consolidado[chave]){consolidado[chave]={descricaoCD:x['Descrição CD']||'',pedido,cnpj,comissao:0};}consolidado[chave].comissao+=Number(x['Valor comissão']||0);});nfBody.innerHTML=Object.values(consolidado).map(x=>`<tr><td>${x.descricaoCD}</td><td>${x.pedido}</td><td>${x.cnpj}</td><td>${moeda(x.comissao)}</td></tr>`).join('');}function filtrarNf(){const anoFiltro=nfAno.value;const mesFiltro=nfMes.value;const p=nfPedido.value.toLowerCase(),c=nfCliente.value.toLowerCase(),m=nfMaterial.value.toLowerCase(),cn=nfCnpj.value.toLowerCase(),s=nfStatus.value.toLowerCase();const f=vendedor.filter(x=>{if(anoFiltro&&x['Ano']!==undefined&&String(x['Ano'])!==anoFiltro)return false;if(mesFiltro&&x['Mês']!==undefined&&String(x['Mês']).toLowerCase()!==mesFiltro.toLowerCase())return false;return String(x['Número do Pedido']||'').toLowerCase().includes(p)&&String(x['Descrição Cliente']||'').toLowerCase().includes(c)&&String(x['Texto breve material']||'').toLowerCase().includes(m)&&String(x['CNPJ']||'').toLowerCase().includes(cn)&&String(x['Status']||'').toLowerCase().includes(s);});renderNf(f);}function baixarMinhaBase(){const ws=XLSX.utils.json_to_sheet(vendedor);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Detalhes');XLSX.writeFile(wb,'Minha_Base_'+document.getElementById('codigo').value+'.xlsx');}</script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script>
-function ajustarMeses(id){const el=document.getElementById(id);if(!el)return;const todos=el.querySelector('option[value="__TODOS__"]');const selecionados=Array.from(el.selectedOptions);if(selecionados.some(o=>o.value==='__TODOS__')&&selecionados.length>1){Array.from(el.options).forEach(o=>o.selected=o.value==='__TODOS__');}else if(selecionados.some(o=>o.value!=='__TODOS__')&&todos){todos.selected=false;}if(!Array.from(el.selectedOptions).length&&todos)todos.selected=true;}
-function valoresSelecionados(id){const el=document.getElementById(id);return el?Array.from(el.selectedOptions).map(o=>String(o.value).toLowerCase()):[];}
-function valorInput(id){const el=document.getElementById(id);return el?String(el.value||'').trim().toLowerCase():'';}
-function passaFiltros(x,prefix){const ano=valorInput(prefix+'Ano');const meses=valoresSelecionados(prefix+'Mes');const pedido=valorInput(prefix+'Pedido');const cliente=valorInput(prefix+'Cliente');const material=valorInput(prefix+'Material');const cnpj=valorInput(prefix+'Cnpj');const status=valorInput(prefix+'Status');if(ano&&String(x['Ano']??'').toLowerCase()!==ano)return false;if(meses.length&&!meses.includes('__todos__')&&!meses.includes(String(x['Mês']??'').toLowerCase()))return false;return String(x['Número do Pedido']??'').toLowerCase().includes(pedido)&&String(x['Descrição Cliente']??'').toLowerCase().includes(cliente)&&String(x['Texto breve material']??x['Material']??'').toLowerCase().includes(material)&&String(x['CNPJ']??'').toLowerCase().includes(cnpj)&&String(x['Status']??'').toLowerCase().includes(status);}
-function listaFiltrada(prefix){return vendedor.filter(x=>passaFiltros(x,prefix));}
-function atualizarCards(lista){const total=lista.reduce((a,b)=>a+Number(b['Valor comissão']||0),0);document.getElementById('kpiTotal').innerText=moeda(total);document.getElementById('totalReceber').innerText='TOTAL A RECEBER: '+moeda(total);document.getElementById('kpiPedidos').innerText=new Set(lista.map(x=>x['Número do Pedido'])).size;document.getElementById('kpiClientes').innerText=new Set(lista.map(x=>x['Descrição Cliente'])).size;document.getElementById('kpiCnpjs').innerText=new Set(lista.map(x=>x['CNPJ'])).size;}
-function renderNf(lista){const consolidado={};lista.forEach(x=>{const pedido=x['Número do Pedido']||'';const cnpj=x['CNPJ']||'';const chave=`${pedido}|${cnpj}`;if(!consolidado[chave])consolidado[chave]={descricaoCD:x['Descrição CD']||'',pedido,cnpj,statuses:new Set(),comissao:0};consolidado[chave].statuses.add(String(x['Status']||''));consolidado[chave].comissao+=Number(x['Valor comissão']||0);});document.getElementById('nfBody').innerHTML=Object.values(consolidado).map(x=>`<tr><td>${x.descricaoCD}</td><td>${x.pedido}</td><td>${x.cnpj}</td><td>${Array.from(x.statuses).filter(Boolean).join(', ')}</td><td>${moeda(x.comissao)}</td></tr>`).join('');}
-function atualizarTabelas(lista){renderNf(lista);montaDetalhes(lista);}
-function render(lista){const nome=lista[0]?lista[0]['Vendedor Padrão']||'':'';document.getElementById('representante').innerHTML='<strong>'+nome+'</strong>';atualizarCards(lista);atualizarTabelas(lista);}
-function filtrar(){const lista=listaFiltrada('f');atualizarCards(lista);atualizarTabelas(lista);}
-function filtrarNf(){const lista=listaFiltrada('nf');atualizarCards(lista);atualizarTabelas(lista);}
-function montaFiltrosAnoMes(){const anosSet=new Set(vendedor.map(x=>x['Ano']).filter(a=>a!==undefined&&a!==null&&a!==''));anos=[...anosSet].sort((a,b)=>b-a);const opAno='<option value="">Ano</option>'+anos.map(a=>`<option value="${a}">${a}</option>`).join('');document.getElementById('fAno').innerHTML=opAno;document.getElementById('nfAno').innerHTML=opAno;const ordemMeses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];const mesesSet=new Set(vendedor.map(x=>x['Mês']).filter(m=>m!==undefined&&m!==null&&m!==''));meses=[...mesesSet].sort((a,b)=>ordemMeses.indexOf(a)-ordemMeses.indexOf(b));const opMes='<option value="__TODOS__" selected>Todos os meses</option>'+meses.map(m=>`<option value="${m}">${m}</option>`).join('');document.getElementById('fMes').innerHTML=opMes;document.getElementById('nfMes').innerHTML=opMes;}
-function entrar(){const cod=document.getElementById('codigo').value.trim();vendedor=dados.filter(x=>String(x.Vendedor)===cod);if(!vendedor.length){alert('Vendedor não encontrado');return;}document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block';montaFiltrosAnoMes();render(vendedor);}
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Portal de Comissões V9</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .container-main {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        .card-kpi {
+            color: #fff;
+            background: #0f172a;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .kpi {
+            color: #60a5fa;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .table {
+            font-size: 13px;
+        }
+
+        .table-responsive {
+            max-height: 65vh;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            color: #fff;
+            white-space: nowrap;
+            background: #0f172a !important;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filtros .form-control,
+        .filtros .form-select {
+            min-width: 140px;
+        }
+
+        select[multiple] {
+            min-height: 38px;
+        }
+
+        @media (max-width: 768px) {
+            .cabecalho-dashboard {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .topbar {
+                width: 100%;
+            }
+
+            .topbar button {
+                flex: 1;
+            }
+
+            .card-kpi {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-main p-3">
+        <!-- Login -->
+        <div id="login" class="col-md-4 mx-auto mt-5">
+            <div class="card p-4 shadow">
+                <h3>Portal de Comissões</h3>
+
+                <div
+                    id="mensagemCarregamento"
+                    class="alert alert-info py-2"
+                >
+                    Carregando base de comissões...
+                </div>
+
+                <input
+                    id="codigo"
+                    class="form-control my-3"
+                    type="text"
+                    placeholder="Código do vendedor"
+                    autocomplete="off"
+                    disabled
+                >
+
+                <button
+                    id="botaoEntrar"
+                    class="btn btn-primary"
+                    type="button"
+                    onclick="entrar()"
+                    disabled
+                >
+                    Entrar
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard">
+            <div
+                class="cabecalho-dashboard d-flex justify-content-between align-items-center mb-3"
+            >
+                <div>
+                    <h2>Portal de Comissões</h2>
+                    <div id="representante"></div>
+                </div>
+
+                <div class="topbar">
+                    <button
+                        class="btn btn-success"
+                        type="button"
+                        onclick="baixarMinhaBase()"
+                    >
+                        📥 Baixar Minha Base
+                    </button>
+
+                    <button
+                        class="btn btn-secondary"
+                        type="button"
+                        onclick="trocarVendedor()"
+                    >
+                        🔄 Trocar Vendedor
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicadores -->
+            <div class="row row-cols-2 row-cols-md-4 g-2 mb-3">
+                <div class="col">
+                    <div class="card card-kpi h-100 p-3">
+                        <small>Comissão</small>
+                        <div id="kpiTotal" class="kpi">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card card-kpi h-100 p-3">
+                        <small>Pedidos</small>
+                        <div id="kpiPedidos" class="kpi">0</div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card card-kpi h-100 p-3">
+                        <small>Clientes</small>
+                        <div id="kpiClientes" class="kpi">0</div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card card-kpi h-100 p-3">
+                        <small>CNPJs</small>
+                        <div id="kpiCnpjs" class="kpi">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abas -->
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button
+                        class="nav-link active"
+                        type="button"
+                        role="tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#nf"
+                        aria-controls="nf"
+                        aria-selected="true"
+                    >
+                        EMITIR NF
+                    </button>
+                </li>
+
+                <li class="nav-item" role="presentation">
+                    <button
+                        class="nav-link"
+                        type="button"
+                        role="tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#det"
+                        aria-controls="det"
+                        aria-selected="false"
+                    >
+                        DETALHES
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content bg-white border border-top-0 p-3">
+                <!-- Aba Emitir NF -->
+                <div
+                    id="nf"
+                    class="tab-pane fade show active"
+                    role="tabpanel"
+                >
+                    <h3
+                        id="totalReceber"
+                        class="text-success mb-3"
+                    >
+                        TOTAL A RECEBER: R$ 0,00
+                    </h3>
+
+                    <div class="d-flex justify-content-end mb-2">
+                        <button
+                            class="btn btn-outline-secondary btn-sm"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#nfFiltros"
+                            aria-expanded="false"
+                            aria-controls="nfFiltros"
+                        >
+                            Filtros
+                        </button>
+                    </div>
+
+                    <div id="nfFiltros" class="collapse">
+                        <div class="filtros row g-2 mb-3">
+                            <div class="col-12 col-md-2">
+                                <select
+                                    id="nfAno"
+                                    class="form-select"
+                                    onchange="filtrarNf()"
+                                >
+                                    <option value="">Todos os anos</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-2">
+                                <select
+                                    id="nfMes"
+                                    class="form-select"
+                                    multiple
+                                    onchange="ajustarMeses('nfMes'); filtrarNf()"
+                                >
+                                    <option value="__TODOS__" selected>
+                                        Todos os meses
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="nfPedido"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Pedido"
+                                    oninput="filtrarNf()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="nfCliente"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Cliente"
+                                    oninput="filtrarNf()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="nfMaterial"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Material"
+                                    oninput="filtrarNf()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="nfCnpj"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="CNPJ"
+                                    oninput="filtrarNf()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="nfStatus"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Status"
+                                    oninput="filtrarNf()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md-auto">
+                                <button
+                                    class="btn btn-outline-danger w-100"
+                                    type="button"
+                                    onclick="limparFiltros('nf')"
+                                >
+                                    Limpar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Descrição CD</th>
+                                    <th>Número do Pedido</th>
+                                    <th>CNPJ</th>
+                                    <th>Status</th>
+                                    <th>Data Pagamento</th>
+                                    <th>Comissão</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="nfBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Aba Detalhes -->
+                <div
+                    id="det"
+                    class="tab-pane fade"
+                    role="tabpanel"
+                >
+                    <div class="d-flex justify-content-end mb-2">
+                        <button
+                            class="btn btn-outline-secondary btn-sm"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#detFiltros"
+                            aria-expanded="false"
+                            aria-controls="detFiltros"
+                        >
+                            Filtros
+                        </button>
+                    </div>
+
+                    <div id="detFiltros" class="collapse">
+                        <div class="filtros row g-2 mb-3">
+                            <div class="col-12 col-md-2">
+                                <select
+                                    id="fAno"
+                                    class="form-select"
+                                    onchange="filtrar()"
+                                >
+                                    <option value="">Todos os anos</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-2">
+                                <select
+                                    id="fMes"
+                                    class="form-select"
+                                    multiple
+                                    onchange="ajustarMeses('fMes'); filtrar()"
+                                >
+                                    <option value="__TODOS__" selected>
+                                        Todos os meses
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="fPedido"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Pedido"
+                                    oninput="filtrar()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="fCliente"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Cliente"
+                                    oninput="filtrar()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="fMaterial"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Material"
+                                    oninput="filtrar()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="fCnpj"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="CNPJ"
+                                    oninput="filtrar()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md">
+                                <input
+                                    id="fStatus"
+                                    class="form-control"
+                                    type="text"
+                                    placeholder="Status"
+                                    oninput="filtrar()"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md-auto">
+                                <button
+                                    class="btn btn-outline-danger w-100"
+                                    type="button"
+                                    onclick="limparFiltros('f')"
+                                >
+                                    Limpar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead id="thead"></thead>
+                            <tbody id="tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        let dados = [];
+        let vendedor = [];
+        let anos = [];
+        let meses = [];
+
+        const ordemMeses = [
+            "Janeiro",
+            "Fevereiro",
+            "Março",
+            "Abril",
+            "Maio",
+            "Junho",
+            "Julho",
+            "Agosto",
+            "Setembro",
+            "Outubro",
+            "Novembro",
+            "Dezembro"
+        ];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            carregarPlanilha();
+
+            document
+                .getElementById("codigo")
+                .addEventListener("keydown", (evento) => {
+                    if (evento.key === "Enter") {
+                        entrar();
+                    }
+                });
+        });
+
+        async function carregarPlanilha() {
+            const nomesArquivos = [
+                "Resumo Comissões.xlsx",
+                "ResumoComissões.xlsx"
+            ];
+
+            let ultimoErro = null;
+
+            for (const nomeArquivo of nomesArquivos) {
+                try {
+                    const resposta = await fetch(nomeArquivo);
+
+                    if (!resposta.ok) {
+                        throw new Error(
+                            `Arquivo ${nomeArquivo} não encontrado.`
+                        );
+                    }
+
+                    const buffer = await resposta.arrayBuffer();
+
+                    const workbook = XLSX.read(buffer, {
+                        type: "array",
+                        cellDates: true
+                    });
+
+                    if (!workbook.SheetNames.length) {
+                        throw new Error(
+                            "A planilha não possui nenhuma aba."
+                        );
+                    }
+
+                    const primeiraAba =
+                        workbook.Sheets[workbook.SheetNames[0]];
+
+                    dados = XLSX.utils.sheet_to_json(primeiraAba, {
+                        defval: "",
+                        raw: false
+                    });
+
+                    if (!dados.length) {
+                        throw new Error(
+                            "A planilha está vazia."
+                        );
+                    }
+
+                    habilitarLogin();
+                    return;
+                } catch (erro) {
+                    ultimoErro = erro;
+                }
+            }
+
+            console.error(ultimoErro);
+
+            const mensagem = document.getElementById(
+                "mensagemCarregamento"
+            );
+
+            mensagem.className = "alert alert-danger py-2";
+            mensagem.textContent =
+                "Não foi possível carregar a planilha. " +
+                "Verifique se o arquivo Resumo Comissões.xlsx " +
+                "está na mesma pasta do HTML.";
+        }
+
+        function habilitarLogin() {
+            const mensagem = document.getElementById(
+                "mensagemCarregamento"
+            );
+
+            mensagem.className = "alert alert-success py-2";
+            mensagem.textContent = "Base carregada com sucesso.";
+
+            document.getElementById("codigo").disabled = false;
+            document.getElementById("botaoEntrar").disabled = false;
+            document.getElementById("codigo").focus();
+        }
+
+        function entrar() {
+            if (!dados.length) {
+                alert("A base de comissões ainda não foi carregada.");
+                return;
+            }
+
+            const codigo = document
+                .getElementById("codigo")
+                .value
+                .trim();
+
+            if (!codigo) {
+                alert("Informe o código do vendedor.");
+                document.getElementById("codigo").focus();
+                return;
+            }
+
+            vendedor = dados.filter(
+                (item) =>
+                    normalizarCodigo(item["Vendedor"]) ===
+                    normalizarCodigo(codigo)
+            );
+
+            if (!vendedor.length) {
+                alert("Vendedor não encontrado.");
+                return;
+            }
+
+            document.getElementById("login").style.display = "none";
+            document.getElementById("dashboard").style.display =
+                "block";
+
+            montaFiltrosAnoMes();
+            render(vendedor);
+        }
+
+        function trocarVendedor() {
+            vendedor = [];
+
+            document.getElementById("dashboard").style.display =
+                "none";
+
+            document.getElementById("login").style.display = "block";
+
+            document.getElementById("codigo").value = "";
+            document.getElementById("codigo").focus();
+
+            limparFiltros("nf", false);
+            limparFiltros("f", false);
+        }
+
+        function normalizarCodigo(valor) {
+            const texto = String(valor ?? "").trim();
+
+            if (/^\d+\.0+$/.test(texto)) {
+                return texto.replace(/\.0+$/, "");
+            }
+
+            return texto;
+        }
+
+        function normalizarTexto(valor) {
+            return String(valor ?? "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLowerCase();
+        }
+
+        function escaparHtml(valor) {
+            return String(valor ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function converterNumero(valor) {
+            if (
+                valor === null ||
+                valor === undefined ||
+                valor === ""
+            ) {
+                return 0;
+            }
+
+            if (typeof valor === "number") {
+                return Number.isFinite(valor) ? valor : 0;
+            }
+
+            let texto = String(valor)
+                .trim()
+                .replace(/\s/g, "")
+                .replace("R$", "");
+
+            if (
+                texto.includes(".") &&
+                texto.includes(",")
+            ) {
+                texto = texto
+                    .replace(/\./g, "")
+                    .replace(",", ".");
+            } else if (texto.includes(",")) {
+                texto = texto.replace(",", ".");
+            }
+
+            const numero = Number(texto);
+
+            return Number.isFinite(numero) ? numero : 0;
+        }
+
+        function moeda(valor) {
+            return converterNumero(valor).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+        }
+
+        function formatarData(valor) {
+            if (
+                valor === null ||
+                valor === undefined ||
+                valor === ""
+            ) {
+                return "";
+            }
+
+            if (valor instanceof Date && !isNaN(valor.getTime())) {
+                return valor.toLocaleDateString("pt-BR");
+            }
+
+            if (typeof valor === "number") {
+                const dataExcel = XLSX.SSF.parse_date_code(valor);
+
+                if (dataExcel) {
+                    return [
+                        String(dataExcel.d).padStart(2, "0"),
+                        String(dataExcel.m).padStart(2, "0"),
+                        dataExcel.y
+                    ].join("/");
+                }
+            }
+
+            const texto = String(valor).trim();
+
+            const formatoIso = texto.match(
+                /^(\d{4})-(\d{2})-(\d{2})/
+            );
+
+            if (formatoIso) {
+                return `${formatoIso[3]}/${formatoIso[2]}/${formatoIso[1]}`;
+            }
+
+            return texto;
+        }
+
+        function obterDataPagamento(item) {
+            return formatarData(
+                item["Data Pagamento Texto"] ||
+                item["Data Pagamento"] ||
+                ""
+            );
+        }
+
+        function montaFiltrosAnoMes() {
+            const anosSet = new Set(
+                vendedor
+                    .map((item) => String(item["Ano"] ?? "").trim())
+                    .filter(Boolean)
+            );
+
+            anos = [...anosSet].sort(
+                (a, b) => Number(b) - Number(a)
+            );
+
+            const opcoesAno =
+                '<option value="">Todos os anos</option>' +
+                anos
+                    .map(
+                        (ano) =>
+                            `<option value="${escaparHtml(ano)}">` +
+                            `${escaparHtml(ano)}` +
+                            "</option>"
+                    )
+                    .join("");
+
+            document.getElementById("fAno").innerHTML =
+                opcoesAno;
+
+            document.getElementById("nfAno").innerHTML =
+                opcoesAno;
+
+            const mesesSet = new Set(
+                vendedor
+                    .map((item) =>
+                        String(item["Mês"] ?? "").trim()
+                    )
+                    .filter(Boolean)
+            );
+
+            meses = [...mesesSet].sort((a, b) => {
+                const indiceA = ordemMeses.findIndex(
+                    (mes) =>
+                        normalizarTexto(mes) ===
+                        normalizarTexto(a)
+                );
+
+                const indiceB = ordemMeses.findIndex(
+                    (mes) =>
+                        normalizarTexto(mes) ===
+                        normalizarTexto(b)
+                );
+
+                if (indiceA === -1 && indiceB === -1) {
+                    return a.localeCompare(b, "pt-BR");
+                }
+
+                if (indiceA === -1) {
+                    return 1;
+                }
+
+                if (indiceB === -1) {
+                    return -1;
+                }
+
+                return indiceA - indiceB;
+            });
+
+            const opcoesMes =
+                '<option value="__TODOS__" selected>' +
+                "Todos os meses" +
+                "</option>" +
+                meses
+                    .map(
+                        (mes) =>
+                            `<option value="${escaparHtml(mes)}">` +
+                            `${escaparHtml(mes)}` +
+                            "</option>"
+                    )
+                    .join("");
+
+            document.getElementById("fMes").innerHTML =
+                opcoesMes;
+
+            document.getElementById("nfMes").innerHTML =
+                opcoesMes;
+        }
+
+        function ajustarMeses(id) {
+            const elemento = document.getElementById(id);
+
+            if (!elemento) {
+                return;
+            }
+
+            const todos = elemento.querySelector(
+                'option[value="__TODOS__"]'
+            );
+
+            const selecionados = Array.from(
+                elemento.selectedOptions
+            );
+
+            const todosSelecionado = selecionados.some(
+                (opcao) => opcao.value === "__TODOS__"
+            );
+
+            if (todosSelecionado && selecionados.length > 1) {
+                Array.from(elemento.options).forEach((opcao) => {
+                    opcao.selected =
+                        opcao.value === "__TODOS__";
+                });
+
+                return;
+            }
+
+            if (
+                selecionados.some(
+                    (opcao) => opcao.value !== "__TODOS__"
+                ) &&
+                todos
+            ) {
+                todos.selected = false;
+            }
+
+            if (!elemento.selectedOptions.length && todos) {
+                todos.selected = true;
+            }
+        }
+
+        function valoresSelecionados(id) {
+            const elemento = document.getElementById(id);
+
+            if (!elemento) {
+                return [];
+            }
+
+            return Array.from(elemento.selectedOptions).map(
+                (opcao) => normalizarTexto(opcao.value)
+            );
+        }
+
+        function valorInput(id) {
+            const elemento = document.getElementById(id);
+
+            return elemento
+                ? normalizarTexto(elemento.value)
+                : "";
+        }
+
+        function passaFiltros(item, prefixo) {
+            const ano = valorInput(prefixo + "Ano");
+
+            const mesesSelecionados = valoresSelecionados(
+                prefixo + "Mes"
+            );
+
+            const pedido = valorInput(prefixo + "Pedido");
+            const cliente = valorInput(prefixo + "Cliente");
+            const material = valorInput(prefixo + "Material");
+            const cnpj = valorInput(prefixo + "Cnpj");
+            const status = valorInput(prefixo + "Status");
+
+            if (
+                ano &&
+                normalizarTexto(item["Ano"]) !== ano
+            ) {
+                return false;
+            }
+
+            if (
+                mesesSelecionados.length &&
+                !mesesSelecionados.includes("__todos__") &&
+                !mesesSelecionados.includes(
+                    normalizarTexto(item["Mês"])
+                )
+            ) {
+                return false;
+            }
+
+            return (
+                normalizarTexto(
+                    item["Número do Pedido"]
+                ).includes(pedido) &&
+                normalizarTexto(
+                    item["Descrição Cliente"]
+                ).includes(cliente) &&
+                normalizarTexto(
+                    item["Texto breve material"] ||
+                    item["Material"]
+                ).includes(material) &&
+                normalizarTexto(item["CNPJ"]).includes(cnpj) &&
+                normalizarTexto(item["Status"]).includes(status)
+            );
+        }
+
+        function listaFiltrada(prefixo) {
+            return vendedor.filter((item) =>
+                passaFiltros(item, prefixo)
+            );
+        }
+
+        function atualizarCards(lista) {
+            const total = lista.reduce(
+                (acumulado, item) =>
+                    acumulado +
+                    converterNumero(item["Valor comissão"]),
+                0
+            );
+
+            document.getElementById("kpiTotal").textContent =
+                moeda(total);
+
+            document.getElementById(
+                "totalReceber"
+            ).textContent = `TOTAL A RECEBER: ${moeda(total)}`;
+
+            document.getElementById(
+                "kpiPedidos"
+            ).textContent = new Set(
+                lista
+                    .map((item) =>
+                        String(
+                            item["Número do Pedido"] ?? ""
+                        ).trim()
+                    )
+                    .filter(Boolean)
+            ).size;
+
+            document.getElementById(
+                "kpiClientes"
+            ).textContent = new Set(
+                lista
+                    .map((item) =>
+                        String(
+                            item["Descrição Cliente"] ?? ""
+                        ).trim()
+                    )
+                    .filter(Boolean)
+            ).size;
+
+            document.getElementById(
+                "kpiCnpjs"
+            ).textContent = new Set(
+                lista
+                    .map((item) =>
+                        String(item["CNPJ"] ?? "").trim()
+                    )
+                    .filter(Boolean)
+            ).size;
+        }
+
+        function renderNf(lista) {
+            const consolidado = {};
+
+            lista.forEach((item) => {
+                const pedido = String(
+                    item["Número do Pedido"] ?? ""
+                ).trim();
+
+                const cnpj = String(
+                    item["CNPJ"] ?? ""
+                ).trim();
+
+                const chave = `${pedido}|${cnpj}`;
+
+                if (!consolidado[chave]) {
+                    consolidado[chave] = {
+                        descricaoCD:
+                            item["Descrição CD"] || "",
+                        pedido,
+                        cnpj,
+                        statuses: new Set(),
+                        datasPagamento: new Set(),
+                        comissao: 0
+                    };
+                }
+
+                const status = String(
+                    item["Status"] ?? ""
+                ).trim();
+
+                const dataPagamento =
+                    obterDataPagamento(item);
+
+                if (status) {
+                    consolidado[chave].statuses.add(status);
+                }
+
+                if (dataPagamento) {
+                    consolidado[chave].datasPagamento.add(
+                        dataPagamento
+                    );
+                }
+
+                consolidado[chave].comissao +=
+                    converterNumero(
+                        item["Valor comissão"]
+                    );
+            });
+
+            const registros = Object.values(consolidado);
+            const corpo = document.getElementById("nfBody");
+
+            if (!registros.length) {
+                corpo.innerHTML = `
+                    <tr>
+                        <td
+                            colspan="6"
+                            class="text-center text-muted py-4"
+                        >
+                            Nenhum registro encontrado.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            corpo.innerHTML = registros
+                .map(
+                    (item) => `
+                        <tr>
+                            <td>
+                                ${escaparHtml(item.descricaoCD)}
+                            </td>
+
+                            <td>
+                                ${escaparHtml(item.pedido)}
+                            </td>
+
+                            <td>
+                                ${escaparHtml(item.cnpj)}
+                            </td>
+
+                            <td>
+                                ${escaparHtml(
+                                    Array.from(item.statuses)
+                                        .join(", ")
+                                )}
+                            </td>
+
+                            <td>
+                                ${escaparHtml(
+                                    Array.from(
+                                        item.datasPagamento
+                                    ).join(", ")
+                                )}
+                            </td>
+
+                            <td>
+                                ${escaparHtml(
+                                    moeda(item.comissao)
+                                )}
+                            </td>
+                        </tr>
+                    `
+                )
+                .join("");
+        }
+
+        function montaDetalhes(lista) {
+            const cabecalho = document.getElementById("thead");
+            const corpo = document.getElementById("tbody");
+
+            if (!lista.length) {
+                cabecalho.innerHTML = "";
+
+                corpo.innerHTML = `
+                    <tr>
+                        <td class="text-center text-muted py-4">
+                            Nenhum registro encontrado.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            const colunas = Object.keys(lista[0]);
+
+            cabecalho.innerHTML = `
+                <tr>
+                    ${colunas
+                        .map(
+                            (coluna) =>
+                                `<th>${escaparHtml(coluna)}</th>`
+                        )
+                        .join("")}
+                </tr>
+            `;
+
+            corpo.innerHTML = lista
+                .map(
+                    (registro) => `
+                        <tr>
+                            ${colunas
+                                .map((coluna) => {
+                                    let valor =
+                                        registro[coluna];
+
+                                    if (
+                                        coluna ===
+                                        "Valor comissão"
+                                    ) {
+                                        valor = moeda(valor);
+                                    } else if (
+                                        normalizarTexto(
+                                            coluna
+                                        ).includes("data")
+                                    ) {
+                                        valor =
+                                            formatarData(valor);
+                                    }
+
+                                    return (
+                                        "<td>" +
+                                        escaparHtml(valor) +
+                                        "</td>"
+                                    );
+                                })
+                                .join("")}
+                        </tr>
+                    `
+                )
+                .join("");
+        }
+
+        function atualizarTabelas(lista) {
+            renderNf(lista);
+            montaDetalhes(lista);
+        }
+
+        function render(lista) {
+            const nome = lista[0]
+                ? lista[0]["Vendedor Padrão"] || ""
+                : "";
+
+            const representante = document.getElementById(
+                "representante"
+            );
+
+            representante.textContent = "";
+
+            const elementoNome =
+                document.createElement("strong");
+
+            elementoNome.textContent = nome;
+            representante.appendChild(elementoNome);
+
+            atualizarCards(lista);
+            atualizarTabelas(lista);
+        }
+
+        function filtrar() {
+            const lista = listaFiltrada("f");
+
+            atualizarCards(lista);
+            montaDetalhes(lista);
+        }
+
+        function filtrarNf() {
+            const lista = listaFiltrada("nf");
+
+            atualizarCards(lista);
+            renderNf(lista);
+        }
+
+        function limparFiltros(prefixo, atualizar = true) {
+            const idsTexto = [
+                "Pedido",
+                "Cliente",
+                "Material",
+                "Cnpj",
+                "Status"
+            ];
+
+            const ano = document.getElementById(
+                prefixo + "Ano"
+            );
+
+            if (ano) {
+                ano.value = "";
+            }
+
+            idsTexto.forEach((sufixo) => {
+                const campo = document.getElementById(
+                    prefixo + sufixo
+                );
+
+                if (campo) {
+                    campo.value = "";
+                }
+            });
+
+            const campoMes = document.getElementById(
+                prefixo + "Mes"
+            );
+
+            if (campoMes) {
+                Array.from(campoMes.options).forEach(
+                    (opcao) => {
+                        opcao.selected =
+                            opcao.value === "__TODOS__";
+                    }
+                );
+            }
+
+            if (!atualizar || !vendedor.length) {
+                return;
+            }
+
+            if (prefixo === "nf") {
+                filtrarNf();
+            } else {
+                filtrar();
+            }
+        }
+
+        function baixarMinhaBase() {
+            if (!vendedor.length) {
+                alert("Não existem dados para baixar.");
+                return;
+            }
+
+            const worksheet =
+                XLSX.utils.json_to_sheet(vendedor);
+
+            const workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                "Detalhes"
+            );
+
+            const codigo = document
+                .getElementById("codigo")
+                .value
+                .trim()
+                .replace(/[\\/:*?"<>|]/g, "_");
+
+            XLSX.writeFile(
+                workbook,
+                `Minha_Base_${codigo}.xlsx`
+            );
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
 
