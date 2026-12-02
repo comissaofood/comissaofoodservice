@@ -365,8 +365,20 @@
         }
 
         function formatarDataPagamento(valor) {
+            const preencher = (numero) => String(numero).padStart(2, "0");
+            const montarData = (dia, mes, ano) => {
+                const anoCompleto = String(ano).length === 2
+                    ? (Number(ano) >= 70 ? `19${ano}` : `20${ano}`)
+                    : String(ano);
+                return `${preencher(dia)}/${preencher(mes)}/${anoCompleto}`;
+            };
+
             if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
-                return valor.toLocaleDateString("pt-BR");
+                return montarData(
+                    valor.getUTCDate(),
+                    valor.getUTCMonth() + 1,
+                    valor.getUTCFullYear()
+                );
             }
 
             const texto = String(valor ?? "").trim();
@@ -375,11 +387,18 @@
             const numeroExcel = Number(texto.replace(",", "."));
             if (/^\d+(?:[.,]\d+)?$/.test(texto) && numeroExcel > 20000 && numeroExcel < 100000) {
                 const data = new Date(Date.UTC(1899, 11, 30) + numeroExcel * 86400000);
-                return data.toLocaleDateString("pt-BR", { timeZone: "UTC" });
+                return montarData(
+                    data.getUTCDate(),
+                    data.getUTCMonth() + 1,
+                    data.getUTCFullYear()
+                );
             }
 
-            const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ]|$)/);
-            if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+            const iso = texto.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ]|$)/);
+            if (iso) return montarData(iso[3], iso[2], iso[1]);
+
+            const brasileira = texto.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})$/);
+            if (brasileira) return montarData(brasileira[1], brasileira[2], brasileira[3]);
 
             return texto;
         }
@@ -602,26 +621,29 @@
 
         function montaDetalhes(lista) {
             if (!lista.length) {
-                $("thead").innerHTML = "";
+                $("thead").innerHTML = "<tr><th>Nome do vendedor</th></tr>";
                 $("tbody").innerHTML =
-                    '<tr><td class="text-center text-muted">Nenhum registro encontrado.</td></tr>';
+                    '<tr><td class="text-center text-muted">Nenhum vendedor encontrado.</td></tr>';
                 return;
             }
 
-            const colunas = [...new Set(lista.flatMap((registro) => Object.keys(registro)))];
+            const nomesVendedores = [...new Set(
+                lista
+                    .map((registro) => obterCampo(registro, [
+                        "Nome vendedor",
+                        "Nome do vendedor",
+                        "Vendedor Padrão"
+                    ]))
+                    .map((nome) => String(nome ?? "").trim())
+                    .filter(Boolean)
+            )];
 
-            $("thead").innerHTML =
-                "<tr>" +
-                colunas.map((coluna) => `<th>${escaparHtml(coluna)}</th>`).join("") +
-                "</tr>";
-
-            $("tbody").innerHTML = lista.map((registro) =>
-                "<tr>" +
-                colunas.map((coluna) =>
-                    `<td>${escaparHtml(registro[coluna])}</td>`
-                ).join("") +
-                "</tr>"
-            ).join("");
+            $("thead").innerHTML = "<tr><th>Nome do vendedor</th></tr>";
+            $("tbody").innerHTML = nomesVendedores.length
+                ? nomesVendedores.map((nome) =>
+                    `<tr><td>${escaparHtml(nome)}</td></tr>`
+                ).join("")
+                : '<tr><td class="text-center text-muted">Nome do vendedor não informado.</td></tr>';
         }
 
         function render(lista) {
