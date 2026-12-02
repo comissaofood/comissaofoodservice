@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1"
@@ -32,8 +31,8 @@
         }
 
         .card-kpi {
-            color: #fff;
             background: #0f172a;
+            color: #fff;
             border: none;
             border-radius: 12px;
         }
@@ -48,52 +47,15 @@
             font-size: 13px;
         }
 
-        .table-responsive {
-            max-height: 65vh;
-        }
-
         thead th {
             position: sticky;
             top: 0;
-            z-index: 1;
             color: #fff;
-            white-space: nowrap;
-            background: #0f172a !important;
+            background: #0f172a;
         }
 
-        .topbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .filtros .form-control,
-        .filtros .form-select {
-            min-width: 140px;
-        }
-
-        select[multiple] {
-            min-height: 38px;
-        }
-
-        @media (max-width: 768px) {
-            .cabecalho-dashboard {
-                align-items: flex-start !important;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .topbar {
-                width: 100%;
-            }
-
-            .topbar button {
-                flex: 1;
-            }
-
-            .card-kpi {
-                min-width: 150px;
-            }
+        .topbar button {
+            margin-left: 8px;
         }
     </style>
 </head>
@@ -105,28 +67,15 @@
             <div class="card p-4 shadow">
                 <h3>Portal de Comissões</h3>
 
-                <div
-                    id="mensagemCarregamento"
-                    class="alert alert-info py-2"
-                >
-                    Carregando base de comissões...
-                </div>
-
                 <input
                     id="codigo"
                     class="form-control my-3"
-                    type="text"
                     placeholder="Código do vendedor"
-                    autocomplete="off"
-                    disabled
                 >
 
                 <button
-                    id="botaoEntrar"
                     class="btn btn-primary"
-                    type="button"
                     onclick="entrar()"
-                    disabled
                 >
                     Entrar
                 </button>
@@ -135,9 +84,7 @@
 
         <!-- Dashboard -->
         <div id="dashboard">
-            <div
-                class="cabecalho-dashboard d-flex justify-content-between align-items-center mb-3"
-            >
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h2>Portal de Comissões</h2>
                     <div id="representante"></div>
@@ -146,7 +93,6 @@
                 <div class="topbar">
                     <button
                         class="btn btn-success"
-                        type="button"
                         onclick="baixarMinhaBase()"
                     >
                         📥 Baixar Minha Base
@@ -154,8 +100,7 @@
 
                     <button
                         class="btn btn-secondary"
-                        type="button"
-                        onclick="trocarVendedor()"
+                        onclick="location.reload()"
                     >
                         🔄 Trocar Vendedor
                     </button>
@@ -163,85 +108,71 @@
             </div>
 
             <!-- Indicadores -->
-            <div class="row row-cols-2 row-cols-md-4 g-2 mb-3">
+            <div class="row g-2 mb-3">
                 <div class="col">
-                    <div class="card card-kpi h-100 p-3">
+                    <div class="card card-kpi p-2">
                         <small>Comissão</small>
-                        <div id="kpiTotal" class="kpi">R$ 0,00</div>
+                        <div id="kpiTotal" class="kpi"></div>
                     </div>
                 </div>
 
                 <div class="col">
-                    <div class="card card-kpi h-100 p-3">
+                    <div class="card card-kpi p-2">
                         <small>Pedidos</small>
-                        <div id="kpiPedidos" class="kpi">0</div>
+                        <div id="kpiPedidos" class="kpi"></div>
                     </div>
                 </div>
 
                 <div class="col">
-                    <div class="card card-kpi h-100 p-3">
+                    <div class="card card-kpi p-2">
                         <small>Clientes</small>
-                        <div id="kpiClientes" class="kpi">0</div>
+                        <div id="kpiClientes" class="kpi"></div>
                     </div>
                 </div>
 
                 <div class="col">
-                    <div class="card card-kpi h-100 p-3">
+                    <div class="card card-kpi p-2">
                         <small>CNPJs</small>
-                        <div id="kpiCnpjs" class="kpi">0</div>
+                        <div id="kpiCnpjs" class="kpi"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Abas -->
-            <ul class="nav nav-tabs" role="tablist">
-                <li class="nav-item" role="presentation">
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
                     <button
                         class="nav-link active"
-                        type="button"
-                        role="tab"
                         data-bs-toggle="tab"
                         data-bs-target="#nf"
-                        aria-controls="nf"
-                        aria-selected="true"
                     >
                         EMITIR NF
                     </button>
                 </li>
 
-                <li class="nav-item" role="presentation">
+                <li class="nav-item">
                     <button
                         class="nav-link"
-                        type="button"
-                        role="tab"
                         data-bs-toggle="tab"
                         data-bs-target="#det"
-                        aria-controls="det"
-                        aria-selected="false"
                     >
                         DETALHES
                     </button>
                 </li>
             </ul>
 
-            <div class="tab-content bg-white border border-top-0 p-3">
+            <div class="tab-content bg-white border p-3">
                 <!-- Aba Emitir NF -->
-                <div
-                    id="nf"
-                    class="tab-pane fade show active"
-                    role="tabpanel"
-                >
+                <div class="tab-pane fade show active" id="nf">
                     <h3
-                        id="totalReceber"
                         class="text-success mb-3"
-                    >
-                        TOTAL A RECEBER: R$ 0,00
-                    </h3>
+                        id="totalReceber"
+                    ></h3>
 
                     <div class="d-flex justify-content-end mb-2">
                         <button
-                            class="btn btn-outline-secondary btn-sm"
                             type="button"
+                            class="btn btn-outline-secondary btn-sm"
                             data-bs-toggle="collapse"
                             data-bs-target="#nfFiltros"
                             aria-expanded="false"
@@ -251,102 +182,84 @@
                         </button>
                     </div>
 
-                    <div id="nfFiltros" class="collapse">
-                        <div class="filtros row g-2 mb-3">
-                            <div class="col-12 col-md-2">
+                    <div class="collapse" id="nfFiltros">
+                        <div class="row g-2 mb-3">
+                            <div class="col-1">
                                 <select
                                     id="nfAno"
                                     class="form-select"
-                                    onchange="filtrarNf()"
+                                    onchange="ajustarMeses('nfMes'); filtrarNf()"
                                 >
-                                    <option value="">Todos os anos</option>
+                                    <option value="">Ano</option>
                                 </select>
                             </div>
 
-                            <div class="col-12 col-md-2">
+                            <div class="col-2">
                                 <select
                                     id="nfMes"
                                     class="form-select"
                                     multiple
-                                    onchange="ajustarMeses('nfMes'); filtrarNf()"
+                                    onchange="filtrarNf()"
                                 >
-                                    <option value="__TODOS__" selected>
-                                        Todos os meses
-                                    </option>
+                                    <option value="">Mês</option>
                                 </select>
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="nfPedido"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Pedido"
-                                    oninput="filtrarNf()"
+                                    onkeyup="filtrarNf()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="nfCliente"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Cliente"
-                                    oninput="filtrarNf()"
+                                    onkeyup="filtrarNf()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="nfMaterial"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Material"
-                                    oninput="filtrarNf()"
+                                    onkeyup="filtrarNf()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="nfCnpj"
                                     class="form-control"
-                                    type="text"
                                     placeholder="CNPJ"
-                                    oninput="filtrarNf()"
+                                    onkeyup="filtrarNf()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="nfStatus"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Status"
-                                    oninput="filtrarNf()"
+                                    onkeyup="filtrarNf()"
                                 >
-                            </div>
-
-                            <div class="col-12 col-md-auto">
-                                <button
-                                    class="btn btn-outline-danger w-100"
-                                    type="button"
-                                    onclick="limparFiltros('nf')"
-                                >
-                                    Limpar
-                                </button>
                             </div>
                         </div>
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover">
+                        <table class="table table-striped">
                             <thead>
                                 <tr>
                                     <th>Descrição CD</th>
                                     <th>Número do Pedido</th>
                                     <th>CNPJ</th>
-                                    <th>Status</th>
-                                    <th>Data Pagamento</th>
+                                    <th>STATUS</th>
                                     <th>Comissão</th>
                                 </tr>
                             </thead>
@@ -357,15 +270,11 @@
                 </div>
 
                 <!-- Aba Detalhes -->
-                <div
-                    id="det"
-                    class="tab-pane fade"
-                    role="tabpanel"
-                >
+                <div class="tab-pane fade" id="det">
                     <div class="d-flex justify-content-end mb-2">
                         <button
-                            class="btn btn-outline-secondary btn-sm"
                             type="button"
+                            class="btn btn-outline-secondary btn-sm"
                             data-bs-toggle="collapse"
                             data-bs-target="#detFiltros"
                             aria-expanded="false"
@@ -375,89 +284,72 @@
                         </button>
                     </div>
 
-                    <div id="detFiltros" class="collapse">
-                        <div class="filtros row g-2 mb-3">
-                            <div class="col-12 col-md-2">
+                    <div class="collapse" id="detFiltros">
+                        <div class="row g-2 mb-3">
+                            <div class="col-1">
                                 <select
                                     id="fAno"
                                     class="form-select"
-                                    onchange="filtrar()"
+                                    onchange="ajustarMeses('fMes'); filtrar()"
                                 >
-                                    <option value="">Todos os anos</option>
+                                    <option value="">Ano</option>
                                 </select>
                             </div>
 
-                            <div class="col-12 col-md-2">
+                            <div class="col-2">
                                 <select
                                     id="fMes"
                                     class="form-select"
                                     multiple
-                                    onchange="ajustarMeses('fMes'); filtrar()"
+                                    onchange="filtrar()"
                                 >
-                                    <option value="__TODOS__" selected>
-                                        Todos os meses
-                                    </option>
+                                    <option value="">Mês</option>
                                 </select>
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="fPedido"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Pedido"
-                                    oninput="filtrar()"
+                                    onkeyup="filtrar()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="fCliente"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Cliente"
-                                    oninput="filtrar()"
+                                    onkeyup="filtrar()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="fMaterial"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Material"
-                                    oninput="filtrar()"
+                                    onkeyup="filtrar()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="fCnpj"
                                     class="form-control"
-                                    type="text"
                                     placeholder="CNPJ"
-                                    oninput="filtrar()"
+                                    onkeyup="filtrar()"
                                 >
                             </div>
 
-                            <div class="col-12 col-md">
+                            <div class="col">
                                 <input
                                     id="fStatus"
                                     class="form-control"
-                                    type="text"
                                     placeholder="Status"
-                                    oninput="filtrar()"
+                                    onkeyup="filtrar()"
                                 >
-                            </div>
-
-                            <div class="col-12 col-md-auto">
-                                <button
-                                    class="btn btn-outline-danger w-100"
-                                    type="button"
-                                    onclick="limparFiltros('f')"
-                                >
-                                    Limpar
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -474,367 +366,411 @@
     </div>
 
     <script>
-        "use strict";
-
         let dados = [];
         let vendedor = [];
         let anos = [];
         let meses = [];
 
-        const ordemMeses = [
-            "Janeiro",
-            "Fevereiro",
-            "Março",
-            "Abril",
-            "Maio",
-            "Junho",
-            "Julho",
-            "Agosto",
-            "Setembro",
-            "Outubro",
-            "Novembro",
-            "Dezembro"
-        ];
-
-        document.addEventListener("DOMContentLoaded", () => {
-            carregarPlanilha();
-
-            document
-                .getElementById("codigo")
-                .addEventListener("keydown", (evento) => {
-                    if (evento.key === "Enter") {
-                        entrar();
-                    }
+        fetch("Resumo Comissões.xlsx")
+            .catch(() => fetch("ResumoComissões.xlsx"))
+            .then((resposta) => resposta.arrayBuffer())
+            .then((buffer) => {
+                const workbook = XLSX.read(buffer, {
+                    type: "array"
                 });
-        });
 
-        async function carregarPlanilha() {
-            const nomesArquivos = [
-                "Resumo Comissões.xlsx",
-                "ResumoComissões.xlsx"
-            ];
+                dados = XLSX.utils.sheet_to_json(
+                    workbook.Sheets[workbook.SheetNames[0]]
+                );
+            });
 
-            let ultimoErro = null;
-
-            for (const nomeArquivo of nomesArquivos) {
-                try {
-                    const resposta = await fetch(nomeArquivo);
-
-                    if (!resposta.ok) {
-                        throw new Error(
-                            `Arquivo ${nomeArquivo} não encontrado.`
-                        );
-                    }
-
-                    const buffer = await resposta.arrayBuffer();
-
-                    const workbook = XLSX.read(buffer, {
-                        type: "array",
-                        cellDates: true
-                    });
-
-                    if (!workbook.SheetNames.length) {
-                        throw new Error(
-                            "A planilha não possui nenhuma aba."
-                        );
-                    }
-
-                    const primeiraAba =
-                        workbook.Sheets[workbook.SheetNames[0]];
-
-                    dados = XLSX.utils.sheet_to_json(primeiraAba, {
-                        defval: "",
-                        raw: false
-                    });
-
-                    if (!dados.length) {
-                        throw new Error(
-                            "A planilha está vazia."
-                        );
-                    }
-
-                    habilitarLogin();
-                    return;
-                } catch (erro) {
-                    ultimoErro = erro;
-                }
-            }
-
-            console.error(ultimoErro);
-
-            const mensagem = document.getElementById(
-                "mensagemCarregamento"
-            );
-
-            mensagem.className = "alert alert-danger py-2";
-            mensagem.textContent =
-                "Não foi possível carregar a planilha. " +
-                "Verifique se o arquivo Resumo Comissões.xlsx " +
-                "está na mesma pasta do HTML.";
-        }
-
-        function habilitarLogin() {
-            const mensagem = document.getElementById(
-                "mensagemCarregamento"
-            );
-
-            mensagem.className = "alert alert-success py-2";
-            mensagem.textContent = "Base carregada com sucesso.";
-
-            document.getElementById("codigo").disabled = false;
-            document.getElementById("botaoEntrar").disabled = false;
-            document.getElementById("codigo").focus();
-        }
+        const moeda = (valor) => {
+            return Number(valor || 0).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+        };
 
         function entrar() {
-            if (!dados.length) {
-                alert("A base de comissões ainda não foi carregada.");
-                return;
-            }
-
             const codigo = document
                 .getElementById("codigo")
                 .value
                 .trim();
 
-            if (!codigo) {
-                alert("Informe o código do vendedor.");
-                document.getElementById("codigo").focus();
-                return;
-            }
-
             vendedor = dados.filter(
-                (item) =>
-                    normalizarCodigo(item["Vendedor"]) ===
-                    normalizarCodigo(codigo)
+                (item) => String(item.Vendedor) === codigo
             );
 
             if (!vendedor.length) {
-                alert("Vendedor não encontrado.");
+                alert("Vendedor não encontrado");
                 return;
             }
 
             document.getElementById("login").style.display = "none";
-            document.getElementById("dashboard").style.display =
-                "block";
+            document.getElementById("dashboard").style.display = "block";
 
             montaFiltrosAnoMes();
             render(vendedor);
         }
 
-        function trocarVendedor() {
-            vendedor = [];
-
-            document.getElementById("dashboard").style.display =
-                "none";
-
-            document.getElementById("login").style.display = "block";
-
-            document.getElementById("codigo").value = "";
-            document.getElementById("codigo").focus();
-
-            limparFiltros("nf", false);
-            limparFiltros("f", false);
-        }
-
-        function normalizarCodigo(valor) {
-            const texto = String(valor ?? "").trim();
-
-            if (/^\d+\.0+$/.test(texto)) {
-                return texto.replace(/\.0+$/, "");
-            }
-
-            return texto;
-        }
-
-        function normalizarTexto(valor) {
-            return String(valor ?? "")
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim()
-                .toLowerCase();
-        }
-
-        function escaparHtml(valor) {
-            return String(valor ?? "")
-                .replaceAll("&", "&amp;")
-                .replaceAll("<", "&lt;")
-                .replaceAll(">", "&gt;")
-                .replaceAll('"', "&quot;")
-                .replaceAll("'", "&#039;");
-        }
-
-        function converterNumero(valor) {
-            if (
-                valor === null ||
-                valor === undefined ||
-                valor === ""
-            ) {
-                return 0;
-            }
-
-            if (typeof valor === "number") {
-                return Number.isFinite(valor) ? valor : 0;
-            }
-
-            let texto = String(valor)
-                .trim()
-                .replace(/\s/g, "")
-                .replace("R$", "");
-
-            if (
-                texto.includes(".") &&
-                texto.includes(",")
-            ) {
-                texto = texto
-                    .replace(/\./g, "")
-                    .replace(",", ".");
-            } else if (texto.includes(",")) {
-                texto = texto.replace(",", ".");
-            }
-
-            const numero = Number(texto);
-
-            return Number.isFinite(numero) ? numero : 0;
-        }
-
-        function moeda(valor) {
-            return converterNumero(valor).toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL"
-            });
-        }
-
-        function formatarData(valor) {
-            if (
-                valor === null ||
-                valor === undefined ||
-                valor === ""
-            ) {
-                return "";
-            }
-
-            if (valor instanceof Date && !isNaN(valor.getTime())) {
-                return valor.toLocaleDateString("pt-BR");
-            }
-
-            if (typeof valor === "number") {
-                const dataExcel = XLSX.SSF.parse_date_code(valor);
-
-                if (dataExcel) {
-                    return [
-                        String(dataExcel.d).padStart(2, "0"),
-                        String(dataExcel.m).padStart(2, "0"),
-                        dataExcel.y
-                    ].join("/");
-                }
-            }
-
-            const texto = String(valor).trim();
-
-            const formatoIso = texto.match(
-                /^(\d{4})-(\d{2})-(\d{2})/
-            );
-
-            if (formatoIso) {
-                return `${formatoIso[3]}/${formatoIso[2]}/${formatoIso[1]}`;
-            }
-
-            return texto;
-        }
-
-        function obterDataPagamento(item) {
-            return formatarData(
-                item["Data Pagamento Texto"] ||
-                item["Data Pagamento"] ||
-                ""
-            );
-        }
-
         function montaFiltrosAnoMes() {
             const anosSet = new Set(
                 vendedor
-                    .map((item) => String(item["Ano"] ?? "").trim())
-                    .filter(Boolean)
+                    .map((item) => item["Ano"])
+                    .filter(
+                        (ano) =>
+                            ano !== undefined &&
+                            ano !== null &&
+                            ano !== ""
+                    )
             );
 
-            anos = [...anosSet].sort(
-                (a, b) => Number(b) - Number(a)
-            );
+            anos = [...anosSet].sort((a, b) => b - a);
 
-            const opcoesAno =
-                '<option value="">Todos os anos</option>' +
+            document.getElementById("fAno").innerHTML =
+                '<option value="">Ano</option>' +
                 anos
                     .map(
                         (ano) =>
-                            `<option value="${escaparHtml(ano)}">` +
-                            `${escaparHtml(ano)}` +
-                            "</option>"
+                            `<option value="${ano}">${ano}</option>`
                     )
                     .join("");
-
-            document.getElementById("fAno").innerHTML =
-                opcoesAno;
-
-            document.getElementById("nfAno").innerHTML =
-                opcoesAno;
 
             const mesesSet = new Set(
                 vendedor
-                    .map((item) =>
-                        String(item["Mês"] ?? "").trim()
+                    .map((item) => item["Mês"])
+                    .filter(
+                        (mes) =>
+                            mes !== undefined &&
+                            mes !== null &&
+                            mes !== ""
                     )
-                    .filter(Boolean)
             );
 
-            meses = [...mesesSet].sort((a, b) => {
-                const indiceA = ordemMeses.findIndex(
-                    (mes) =>
-                        normalizarTexto(mes) ===
-                        normalizarTexto(a)
-                );
+            const ordemMeses = [
+                "Janeiro",
+                "Fevereiro",
+                "Março",
+                "Abril",
+                "Maio",
+                "Junho",
+                "Julho",
+                "Agosto",
+                "Setembro",
+                "Outubro",
+                "Novembro",
+                "Dezembro"
+            ];
 
-                const indiceB = ordemMeses.findIndex(
-                    (mes) =>
-                        normalizarTexto(mes) ===
-                        normalizarTexto(b)
-                );
+            meses = [...mesesSet].sort(
+                (a, b) =>
+                    ordemMeses.indexOf(a) -
+                    ordemMeses.indexOf(b)
+            );
 
-                if (indiceA === -1 && indiceB === -1) {
-                    return a.localeCompare(b, "pt-BR");
-                }
-
-                if (indiceA === -1) {
-                    return 1;
-                }
-
-                if (indiceB === -1) {
-                    return -1;
-                }
-
-                return indiceA - indiceB;
-            });
-
-            const opcoesMes =
-                '<option value="__TODOS__" selected>' +
-                "Todos os meses" +
-                "</option>" +
+            document.getElementById("fMes").innerHTML =
+                '<option value="">Mês</option>' +
                 meses
                     .map(
                         (mes) =>
-                            `<option value="${escaparHtml(mes)}">` +
-                            `${escaparHtml(mes)}` +
-                            "</option>"
+                            `<option value="${mes}">${mes}</option>`
                     )
                     .join("");
 
-            document.getElementById("fMes").innerHTML =
-                opcoesMes;
+            document.getElementById("nfAno").innerHTML =
+                document.getElementById("fAno").innerHTML;
 
             document.getElementById("nfMes").innerHTML =
-                opcoesMes;
+                document.getElementById("fMes").innerHTML;
         }
 
+        function render(lista) {
+            document.getElementById("representante").innerHTML =
+                "<strong>" +
+                (lista[0]["Vendedor Padrão"] || "") +
+                "</strong>";
+
+            const total = lista.reduce(
+                (acumulado, item) =>
+                    acumulado + Number(item["Valor comissão"] || 0),
+                0
+            );
+
+            kpiTotal.innerText = moeda(total);
+            totalReceber.innerText =
+                "TOTAL A RECEBER: " + moeda(total);
+
+            kpiPedidos.innerText = new Set(
+                lista.map((item) => item["Número do Pedido"])
+            ).size;
+
+            kpiClientes.innerText = new Set(
+                lista.map((item) => item["Descrição Cliente"])
+            ).size;
+
+            kpiCnpjs.innerText = new Set(
+                lista.map((item) => item["CNPJ"])
+            ).size;
+
+            const consolidado = {};
+
+            lista.forEach((item) => {
+                const pedido = item["Número do Pedido"] || "";
+                const cnpj = item["CNPJ"] || "";
+                const chave = `${pedido}|${cnpj}`;
+
+                if (!consolidado[chave]) {
+                    consolidado[chave] = {
+                        descricaoCD: item["Descrição CD"] || "",
+                        pedido,
+                        cnpj,
+                        comissao: 0
+                    };
+                }
+
+                consolidado[chave].comissao += Number(
+                    item["Valor comissão"] || 0
+                );
+            });
+
+            nfBody.innerHTML = Object.values(consolidado)
+                .map(
+                    (item) => `
+                        <tr>
+                            <td>${item.descricaoCD}</td>
+                            <td>${item.pedido}</td>
+                            <td>${item.cnpj}</td>
+                            <td>${moeda(item.comissao)}</td>
+                        </tr>
+                    `
+                )
+                .join("");
+
+            montaDetalhes(lista);
+        }
+
+        function montaDetalhes(lista) {
+            if (!lista.length) {
+                thead.innerHTML = "";
+                tbody.innerHTML = "";
+                return;
+            }
+
+            thead.innerHTML =
+                "<tr>" +
+                Object.keys(lista[0])
+                    .map((coluna) => `<th>${coluna}</th>`)
+                    .join("") +
+                "</tr>";
+
+            tbody.innerHTML = lista
+                .map(
+                    (registro) =>
+                        "<tr>" +
+                        Object.values(registro)
+                            .map((valor) => `<td>${valor}</td>`)
+                            .join("") +
+                        "</tr>"
+                )
+                .join("");
+        }
+
+        function filtrar() {
+            const anoFiltro = fAno.value;
+            const mesFiltro = fMes.value;
+
+            const pedido = fPedido.value.toLowerCase();
+            const cliente = fCliente.value.toLowerCase();
+            const material = fMaterial.value.toLowerCase();
+            const cnpj = fCnpj.value.toLowerCase();
+            const status = fStatus.value.toLowerCase();
+
+            const filtrados = vendedor.filter((item) => {
+                if (
+                    anoFiltro &&
+                    item["Ano"] !== undefined &&
+                    String(item["Ano"]) !== anoFiltro
+                ) {
+                    return false;
+                }
+
+                if (
+                    mesFiltro &&
+                    item["Mês"] !== undefined &&
+                    String(item["Mês"]).toLowerCase() !==
+                        mesFiltro.toLowerCase()
+                ) {
+                    return false;
+                }
+
+                return (
+                    String(
+                        item["Número do Pedido"] || ""
+                    )
+                        .toLowerCase()
+                        .includes(pedido) &&
+                    String(
+                        item["Descrição Cliente"] || ""
+                    )
+                        .toLowerCase()
+                        .includes(cliente) &&
+                    String(
+                        item["Texto breve material"] || ""
+                    )
+                        .toLowerCase()
+                        .includes(material) &&
+                    String(item["CNPJ"] || "")
+                        .toLowerCase()
+                        .includes(cnpj) &&
+                    String(item["Status"] || "")
+                        .toLowerCase()
+                        .includes(status)
+                );
+            });
+
+            const total = filtrados.reduce(
+                (acumulado, item) =>
+                    acumulado + Number(item["Valor comissão"] || 0),
+                0
+            );
+
+            kpiTotal.innerText = moeda(total);
+            totalReceber.innerText =
+                "TOTAL A RECEBER: " + moeda(total);
+
+            kpiPedidos.innerText = new Set(
+                filtrados.map(
+                    (item) => item["Número do Pedido"]
+                )
+            ).size;
+
+            kpiClientes.innerText = new Set(
+                filtrados.map(
+                    (item) => item["Descrição Cliente"]
+                )
+            ).size;
+
+            kpiCnpjs.innerText = new Set(
+                filtrados.map((item) => item["CNPJ"])
+            ).size;
+
+            montaDetalhes(filtrados);
+        }
+
+        function renderNf(lista) {
+            const consolidado = {};
+
+            lista.forEach((item) => {
+                const pedido = item["Número do Pedido"] || "";
+                const cnpj = item["CNPJ"] || "";
+                const chave = `${pedido}|${cnpj}`;
+
+                if (!consolidado[chave]) {
+                    consolidado[chave] = {
+                        descricaoCD: item["Descrição CD"] || "",
+                        pedido,
+                        cnpj,
+                        comissao: 0
+                    };
+                }
+
+                consolidado[chave].comissao += Number(
+                    item["Valor comissão"] || 0
+                );
+            });
+
+            nfBody.innerHTML = Object.values(consolidado)
+                .map(
+                    (item) => `
+                        <tr>
+                            <td>${item.descricaoCD}</td>
+                            <td>${item.pedido}</td>
+                            <td>${item.cnpj}</td>
+                            <td>${moeda(item.comissao)}</td>
+                        </tr>
+                    `
+                )
+                .join("");
+        }
+
+        function filtrarNf() {
+            const anoFiltro = nfAno.value;
+            const mesFiltro = nfMes.value;
+
+            const pedido = nfPedido.value.toLowerCase();
+            const cliente = nfCliente.value.toLowerCase();
+            const material = nfMaterial.value.toLowerCase();
+            const cnpj = nfCnpj.value.toLowerCase();
+            const status = nfStatus.value.toLowerCase();
+
+            const filtrados = vendedor.filter((item) => {
+                if (
+                    anoFiltro &&
+                    item["Ano"] !== undefined &&
+                    String(item["Ano"]) !== anoFiltro
+                ) {
+                    return false;
+                }
+
+                if (
+                    mesFiltro &&
+                    item["Mês"] !== undefined &&
+                    String(item["Mês"]).toLowerCase() !==
+                        mesFiltro.toLowerCase()
+                ) {
+                    return false;
+                }
+
+                return (
+                    String(
+                        item["Número do Pedido"] || ""
+                    )
+                        .toLowerCase()
+                        .includes(pedido) &&
+                    String(
+                        item["Descrição Cliente"] || ""
+                    )
+                        .toLowerCase()
+                        .includes(cliente) &&
+                    String(
+                        item["Texto breve material"] || ""
+                    )
+                        .toLowerCase()
+                        .includes(material) &&
+                    String(item["CNPJ"] || "")
+                        .toLowerCase()
+                        .includes(cnpj) &&
+                    String(item["Status"] || "")
+                        .toLowerCase()
+                        .includes(status)
+                );
+            });
+
+            renderNf(filtrados);
+        }
+
+        function baixarMinhaBase() {
+            const worksheet = XLSX.utils.json_to_sheet(vendedor);
+            const workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                "Detalhes"
+            );
+
+            XLSX.writeFile(
+                workbook,
+                "Minha_Base_" +
+                    document.getElementById("codigo").value +
+                    ".xlsx"
+            );
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
         function ajustarMeses(id) {
             const elemento = document.getElementById(id);
 
@@ -842,7 +778,7 @@
                 return;
             }
 
-            const todos = elemento.querySelector(
+            const opcaoTodos = elemento.querySelector(
                 'option[value="__TODOS__"]'
             );
 
@@ -850,56 +786,56 @@
                 elemento.selectedOptions
             );
 
-            const todosSelecionado = selecionados.some(
-                (opcao) => opcao.value === "__TODOS__"
-            );
-
-            if (todosSelecionado && selecionados.length > 1) {
+            if (
+                selecionados.some(
+                    (opcao) => opcao.value === "__TODOS__"
+                ) &&
+                selecionados.length > 1
+            ) {
                 Array.from(elemento.options).forEach((opcao) => {
                     opcao.selected =
                         opcao.value === "__TODOS__";
                 });
-
-                return;
-            }
-
-            if (
+            } else if (
                 selecionados.some(
                     (opcao) => opcao.value !== "__TODOS__"
                 ) &&
-                todos
+                opcaoTodos
             ) {
-                todos.selected = false;
+                opcaoTodos.selected = false;
             }
 
-            if (!elemento.selectedOptions.length && todos) {
-                todos.selected = true;
+            if (
+                !Array.from(elemento.selectedOptions).length &&
+                opcaoTodos
+            ) {
+                opcaoTodos.selected = true;
             }
         }
 
         function valoresSelecionados(id) {
             const elemento = document.getElementById(id);
 
-            if (!elemento) {
-                return [];
-            }
-
-            return Array.from(elemento.selectedOptions).map(
-                (opcao) => normalizarTexto(opcao.value)
-            );
+            return elemento
+                ? Array.from(elemento.selectedOptions).map(
+                      (opcao) =>
+                          String(opcao.value).toLowerCase()
+                  )
+                : [];
         }
 
         function valorInput(id) {
             const elemento = document.getElementById(id);
 
             return elemento
-                ? normalizarTexto(elemento.value)
+                ? String(elemento.value || "")
+                      .trim()
+                      .toLowerCase()
                 : "";
         }
 
         function passaFiltros(item, prefixo) {
             const ano = valorInput(prefixo + "Ano");
-
             const mesesSelecionados = valoresSelecionados(
                 prefixo + "Mes"
             );
@@ -912,7 +848,7 @@
 
             if (
                 ano &&
-                normalizarTexto(item["Ano"]) !== ano
+                String(item["Ano"] ?? "").toLowerCase() !== ano
             ) {
                 return false;
             }
@@ -921,25 +857,32 @@
                 mesesSelecionados.length &&
                 !mesesSelecionados.includes("__todos__") &&
                 !mesesSelecionados.includes(
-                    normalizarTexto(item["Mês"])
+                    String(item["Mês"] ?? "").toLowerCase()
                 )
             ) {
                 return false;
             }
 
             return (
-                normalizarTexto(
-                    item["Número do Pedido"]
-                ).includes(pedido) &&
-                normalizarTexto(
-                    item["Descrição Cliente"]
-                ).includes(cliente) &&
-                normalizarTexto(
-                    item["Texto breve material"] ||
-                    item["Material"]
-                ).includes(material) &&
-                normalizarTexto(item["CNPJ"]).includes(cnpj) &&
-                normalizarTexto(item["Status"]).includes(status)
+                String(item["Número do Pedido"] ?? "")
+                    .toLowerCase()
+                    .includes(pedido) &&
+                String(item["Descrição Cliente"] ?? "")
+                    .toLowerCase()
+                    .includes(cliente) &&
+                String(
+                    item["Texto breve material"] ??
+                        item["Material"] ??
+                        ""
+                )
+                    .toLowerCase()
+                    .includes(material) &&
+                String(item["CNPJ"] ?? "")
+                    .toLowerCase()
+                    .includes(cnpj) &&
+                String(item["Status"] ?? "")
+                    .toLowerCase()
+                    .includes(status)
             );
         }
 
@@ -953,49 +896,37 @@
             const total = lista.reduce(
                 (acumulado, item) =>
                     acumulado +
-                    converterNumero(item["Valor comissão"]),
+                    Number(item["Valor comissão"] || 0),
                 0
             );
 
-            document.getElementById("kpiTotal").textContent =
+            document.getElementById("kpiTotal").innerText =
                 moeda(total);
 
             document.getElementById(
                 "totalReceber"
-            ).textContent = `TOTAL A RECEBER: ${moeda(total)}`;
+            ).innerText = "TOTAL A RECEBER: " + moeda(total);
 
             document.getElementById(
                 "kpiPedidos"
-            ).textContent = new Set(
-                lista
-                    .map((item) =>
-                        String(
-                            item["Número do Pedido"] ?? ""
-                        ).trim()
-                    )
-                    .filter(Boolean)
+            ).innerText = new Set(
+                lista.map(
+                    (item) => item["Número do Pedido"]
+                )
             ).size;
 
             document.getElementById(
                 "kpiClientes"
-            ).textContent = new Set(
-                lista
-                    .map((item) =>
-                        String(
-                            item["Descrição Cliente"] ?? ""
-                        ).trim()
-                    )
-                    .filter(Boolean)
+            ).innerText = new Set(
+                lista.map(
+                    (item) => item["Descrição Cliente"]
+                )
             ).size;
 
             document.getElementById(
                 "kpiCnpjs"
-            ).textContent = new Set(
-                lista
-                    .map((item) =>
-                        String(item["CNPJ"] ?? "").trim()
-                    )
-                    .filter(Boolean)
+            ).innerText = new Set(
+                lista.map((item) => item["CNPJ"])
             ).size;
         }
 
@@ -1003,176 +934,73 @@
             const consolidado = {};
 
             lista.forEach((item) => {
-                const pedido = String(
-                    item["Número do Pedido"] ?? ""
-                ).trim();
+                const pedido =
+                    item["Número do Pedido"] || "";
 
-                const cnpj = String(
-                    item["CNPJ"] ?? ""
-                ).trim();
-
+                const cnpj = item["CNPJ"] || "";
                 const chave = `${pedido}|${cnpj}`;
 
                 if (!consolidado[chave]) {
                     consolidado[chave] = {
                         descricaoCD:
                             item["Descrição CD"] || "",
+
                         pedido,
                         cnpj,
+
                         statuses: new Set(),
-                        datasPagamento: new Set(),
+
+                        dataPagamentoTexto:
+                            item["Data Pagamento Texto"] ||
+                            item["Data Pagamento"] ||
+                            "",
+
+                        dataPagamento:
+                            item["Data Pagamento"] || "",
+
                         comissao: 0
                     };
                 }
 
-                const status = String(
-                    item["Status"] ?? ""
-                ).trim();
+                consolidado[chave].statuses.add(
+                    String(item["Status"] || "")
+                );
 
-                const dataPagamento =
-                    obterDataPagamento(item);
-
-                if (status) {
-                    consolidado[chave].statuses.add(status);
-                }
-
-                if (dataPagamento) {
-                    consolidado[chave].datasPagamento.add(
-                        dataPagamento
-                    );
-                }
-
-                consolidado[chave].comissao +=
-                    converterNumero(
-                        item["Valor comissão"]
-                    );
+                consolidado[chave].comissao += Number(
+                    item["Valor comissão"] || 0
+                );
             });
 
-            const registros = Object.values(consolidado);
-            const corpo = document.getElementById("nfBody");
+            document.getElementById("nfBody").innerHTML =
+                Object.values(consolidado)
+                    .map(
+                        (item) => `
+                            <tr>
+                                <td>${item.descricaoCD}</td>
+                                <td>${item.pedido}</td>
+                                <td>${item.cnpj}</td>
 
-            if (!registros.length) {
-                corpo.innerHTML = `
-                    <tr>
-                        <td
-                            colspan="6"
-                            class="text-center text-muted py-4"
-                        >
-                            Nenhum registro encontrado.
-                        </td>
-                    </tr>
-                `;
+                                <td>
+                                    ${Array.from(item.statuses)
+                                        .filter(Boolean)
+                                        .join(", ")}
+                                </td>
 
-                return;
-            }
+                                <td>
+                                    ${item.dataPagamentoTexto}
+                                </td>
 
-            corpo.innerHTML = registros
-                .map(
-                    (item) => `
-                        <tr>
-                            <td>
-                                ${escaparHtml(item.descricaoCD)}
-                            </td>
+                                <td>
+                                    ${item.dataPagamento}
+                                </td>
 
-                            <td>
-                                ${escaparHtml(item.pedido)}
-                            </td>
-
-                            <td>
-                                ${escaparHtml(item.cnpj)}
-                            </td>
-
-                            <td>
-                                ${escaparHtml(
-                                    Array.from(item.statuses)
-                                        .join(", ")
-                                )}
-                            </td>
-
-                            <td>
-                                ${escaparHtml(
-                                    Array.from(
-                                        item.datasPagamento
-                                    ).join(", ")
-                                )}
-                            </td>
-
-                            <td>
-                                ${escaparHtml(
-                                    moeda(item.comissao)
-                                )}
-                            </td>
-                        </tr>
-                    `
-                )
-                .join("");
-        }
-
-        function montaDetalhes(lista) {
-            const cabecalho = document.getElementById("thead");
-            const corpo = document.getElementById("tbody");
-
-            if (!lista.length) {
-                cabecalho.innerHTML = "";
-
-                corpo.innerHTML = `
-                    <tr>
-                        <td class="text-center text-muted py-4">
-                            Nenhum registro encontrado.
-                        </td>
-                    </tr>
-                `;
-
-                return;
-            }
-
-            const colunas = Object.keys(lista[0]);
-
-            cabecalho.innerHTML = `
-                <tr>
-                    ${colunas
-                        .map(
-                            (coluna) =>
-                                `<th>${escaparHtml(coluna)}</th>`
-                        )
-                        .join("")}
-                </tr>
-            `;
-
-            corpo.innerHTML = lista
-                .map(
-                    (registro) => `
-                        <tr>
-                            ${colunas
-                                .map((coluna) => {
-                                    let valor =
-                                        registro[coluna];
-
-                                    if (
-                                        coluna ===
-                                        "Valor comissão"
-                                    ) {
-                                        valor = moeda(valor);
-                                    } else if (
-                                        normalizarTexto(
-                                            coluna
-                                        ).includes("data")
-                                    ) {
-                                        valor =
-                                            formatarData(valor);
-                                    }
-
-                                    return (
-                                        "<td>" +
-                                        escaparHtml(valor) +
-                                        "</td>"
-                                    );
-                                })
-                                .join("")}
-                        </tr>
-                    `
-                )
-                .join("");
+                                <td>
+                                    ${moeda(item.comissao)}
+                                </td>
+                            </tr>
+                        `
+                    )
+                    .join("");
         }
 
         function atualizarTabelas(lista) {
@@ -1185,17 +1013,9 @@
                 ? lista[0]["Vendedor Padrão"] || ""
                 : "";
 
-            const representante = document.getElementById(
+            document.getElementById(
                 "representante"
-            );
-
-            representante.textContent = "";
-
-            const elementoNome =
-                document.createElement("strong");
-
-            elementoNome.textContent = nome;
-            representante.appendChild(elementoNome);
+            ).innerHTML = `<strong>${nome}</strong>`;
 
             atualizarCards(lista);
             atualizarTabelas(lista);
@@ -1205,98 +1025,120 @@
             const lista = listaFiltrada("f");
 
             atualizarCards(lista);
-            montaDetalhes(lista);
+            atualizarTabelas(lista);
         }
 
         function filtrarNf() {
             const lista = listaFiltrada("nf");
 
             atualizarCards(lista);
-            renderNf(lista);
+            atualizarTabelas(lista);
         }
 
-        function limparFiltros(prefixo, atualizar = true) {
-            const idsTexto = [
-                "Pedido",
-                "Cliente",
-                "Material",
-                "Cnpj",
-                "Status"
+        function montaFiltrosAnoMes() {
+            const anosSet = new Set(
+                vendedor
+                    .map((item) => item["Ano"])
+                    .filter(
+                        (ano) =>
+                            ano !== undefined &&
+                            ano !== null &&
+                            ano !== ""
+                    )
+            );
+
+            anos = [...anosSet].sort((a, b) => b - a);
+
+            const opcoesAno =
+                '<option value="">Ano</option>' +
+                anos
+                    .map(
+                        (ano) =>
+                            `<option value="${ano}">${ano}</option>`
+                    )
+                    .join("");
+
+            document.getElementById("fAno").innerHTML =
+                opcoesAno;
+
+            document.getElementById("nfAno").innerHTML =
+                opcoesAno;
+
+            const ordemMeses = [
+                "Janeiro",
+                "Fevereiro",
+                "Março",
+                "Abril",
+                "Maio",
+                "Junho",
+                "Julho",
+                "Agosto",
+                "Setembro",
+                "Outubro",
+                "Novembro",
+                "Dezembro"
             ];
 
-            const ano = document.getElementById(
-                prefixo + "Ano"
+            const mesesSet = new Set(
+                vendedor
+                    .map((item) => item["Mês"])
+                    .filter(
+                        (mes) =>
+                            mes !== undefined &&
+                            mes !== null &&
+                            mes !== ""
+                    )
             );
 
-            if (ano) {
-                ano.value = "";
-            }
-
-            idsTexto.forEach((sufixo) => {
-                const campo = document.getElementById(
-                    prefixo + sufixo
-                );
-
-                if (campo) {
-                    campo.value = "";
-                }
-            });
-
-            const campoMes = document.getElementById(
-                prefixo + "Mes"
+            meses = [...mesesSet].sort(
+                (a, b) =>
+                    ordemMeses.indexOf(a) -
+                    ordemMeses.indexOf(b)
             );
 
-            if (campoMes) {
-                Array.from(campoMes.options).forEach(
-                    (opcao) => {
-                        opcao.selected =
-                            opcao.value === "__TODOS__";
-                    }
-                );
-            }
+            const opcoesMes =
+                '<option value="__TODOS__" selected>' +
+                "Todos os meses" +
+                "</option>" +
+                meses
+                    .map(
+                        (mes) =>
+                            `<option value="${mes}">${mes}</option>`
+                    )
+                    .join("");
 
-            if (!atualizar || !vendedor.length) {
-                return;
-            }
+            document.getElementById("fMes").innerHTML =
+                opcoesMes;
 
-            if (prefixo === "nf") {
-                filtrarNf();
-            } else {
-                filtrar();
-            }
+            document.getElementById("nfMes").innerHTML =
+                opcoesMes;
         }
 
-        function baixarMinhaBase() {
-            if (!vendedor.length) {
-                alert("Não existem dados para baixar.");
-                return;
-            }
-
-            const worksheet =
-                XLSX.utils.json_to_sheet(vendedor);
-
-            const workbook = XLSX.utils.book_new();
-
-            XLSX.utils.book_append_sheet(
-                workbook,
-                worksheet,
-                "Detalhes"
-            );
-
+        function entrar() {
             const codigo = document
                 .getElementById("codigo")
                 .value
-                .trim()
-                .replace(/[\\/:*?"<>|]/g, "_");
+                .trim();
 
-            XLSX.writeFile(
-                workbook,
-                `Minha_Base_${codigo}.xlsx`
+            vendedor = dados.filter(
+                (item) => String(item.Vendedor) === codigo
             );
+
+            if (!vendedor.length) {
+                alert("Vendedor não encontrado");
+                return;
+            }
+
+            document.getElementById("login").style.display =
+                "none";
+
+            document.getElementById(
+                "dashboard"
+            ).style.display = "block";
+
+            montaFiltrosAnoMes();
+            render(vendedor);
         }
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-
