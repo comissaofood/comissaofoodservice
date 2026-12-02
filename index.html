@@ -337,6 +337,53 @@
             return String(valor ?? "").trim().replace(/\.0$/, "");
         }
 
+        function normalizarCabecalho(valor) {
+            return String(valor ?? "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-zA-Z0-9]/g, "")
+                .toLowerCase();
+        }
+
+        function obterCampo(item, nomesPossiveis) {
+            const chaves = Object.keys(item);
+            const mapa = new Map(
+                chaves.map((chave) => [normalizarCabecalho(chave), chave])
+            );
+
+            for (const nome of nomesPossiveis) {
+                const chaveReal = mapa.get(normalizarCabecalho(nome));
+                if (chaveReal !== undefined) {
+                    const valor = item[chaveReal];
+                    if (valor !== undefined && valor !== null && String(valor).trim() !== "") {
+                        return valor;
+                    }
+                }
+            }
+
+            return "";
+        }
+
+        function formatarDataPagamento(valor) {
+            if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+                return valor.toLocaleDateString("pt-BR");
+            }
+
+            const texto = String(valor ?? "").trim();
+            if (!texto) return "";
+
+            const numeroExcel = Number(texto.replace(",", "."));
+            if (/^\d+(?:[.,]\d+)?$/.test(texto) && numeroExcel > 20000 && numeroExcel < 100000) {
+                const data = new Date(Date.UTC(1899, 11, 30) + numeroExcel * 86400000);
+                return data.toLocaleDateString("pt-BR", { timeZone: "UTC" });
+            }
+
+            const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ]|$)/);
+            if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+
+            return texto;
+        }
+
         function entrar() {
             const codigo = normalizarCodigo($("codigo").value);
 
@@ -520,9 +567,18 @@
                 const status = String(item["Status"] ?? "").trim();
                 if (status) consolidado[chave].statuses.add(status);
 
-                const dataPagamento = String(
-                    item["Data Pagamento Texto"] ?? item["Data Pagamento"] ?? ""
-                ).trim();
+                const dataPagamento = formatarDataPagamento(
+                    obterCampo(item, [
+                        "Data Pagamento Texto",
+                        "Data Pagamento",
+                        "Data de Pagamento",
+                        "Data do Pagamento",
+                        "Dt Pagamento",
+                        "Dt. Pagamento",
+                        "Data Pgto",
+                        "Data de Pgto"
+                    ])
+                );
                 if (dataPagamento) consolidado[chave].datasPagamento.add(dataPagamento);
 
                 consolidado[chave].comissao += numeroSeguro(item["Valor comissão"]);
