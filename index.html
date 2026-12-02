@@ -621,29 +621,42 @@
 
         function montaDetalhes(lista) {
             if (!lista.length) {
-                $("thead").innerHTML = "<tr><th>Nome do vendedor</th></tr>";
+                $("thead").innerHTML = "";
                 $("tbody").innerHTML =
-                    '<tr><td class="text-center text-muted">Nenhum vendedor encontrado.</td></tr>';
+                    '<tr><td class="text-center text-muted">Nenhum registro encontrado.</td></tr>';
                 return;
             }
 
-            const nomesVendedores = [...new Set(
-                lista
-                    .map((registro) => obterCampo(registro, [
-                        "Nome vendedor",
-                        "Nome do vendedor",
-                        "Vendedor Padrão"
-                    ]))
-                    .map((nome) => String(nome ?? "").trim())
-                    .filter(Boolean)
-            )];
+            const colunasExcluidas = new Set([
+                normalizarCabecalho("Vendedor Padrão")
+            ]);
 
-            $("thead").innerHTML = "<tr><th>Nome do vendedor</th></tr>";
-            $("tbody").innerHTML = nomesVendedores.length
-                ? nomesVendedores.map((nome) =>
-                    `<tr><td>${escaparHtml(nome)}</td></tr>`
-                ).join("")
-                : '<tr><td class="text-center text-muted">Nome do vendedor não informado.</td></tr>';
+            const colunas = [...new Set(
+                lista.flatMap((registro) => Object.keys(registro))
+            )].filter(
+                (coluna) => !colunasExcluidas.has(normalizarCabecalho(coluna))
+            );
+
+            $("thead").innerHTML =
+                "<tr>" +
+                colunas.map((coluna) =>
+                    `<th>${escaparHtml(coluna)}</th>`
+                ).join("") +
+                "</tr>";
+
+            $("tbody").innerHTML = lista.map((registro) =>
+                "<tr>" +
+                colunas.map((coluna) => {
+                    let valor = registro[coluna];
+
+                    if (normalizarCabecalho(coluna) === normalizarCabecalho("Data de Pagamento")) {
+                        valor = formatarDataPagamento(valor);
+                    }
+
+                    return `<td>${escaparHtml(valor)}</td>`;
+                }).join("") +
+                "</tr>"
+            ).join("");
         }
 
         function render(lista) {
