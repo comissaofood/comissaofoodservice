@@ -175,7 +175,7 @@
                                     <th>Número do Pedido</th>
                                     <th>CNPJ</th>
                                     <th>Status</th>
-                                    <th>Data de Pagamento</th>
+                                    <th>Data de Compensação</th>
                                     <th>Comissão</th>
                                 </tr>
                             </thead>
@@ -588,14 +588,8 @@
 
                 const dataPagamento = formatarDataPagamento(
                     obterCampo(item, [
-                        "Data Pagamento Texto",
-                        "Data Pagamento",
-                        "Data de Pagamento",
-                        "Data do Pagamento",
-                        "Dt Pagamento",
-                        "Dt. Pagamento",
-                        "Data Pgto",
-                        "Data de Pgto"
+                        "Data de Compensação Texto",
+                        "Data de Compensação",
                     ])
                 );
                 if (dataPagamento) consolidado[chave].datasPagamento.add(dataPagamento);
