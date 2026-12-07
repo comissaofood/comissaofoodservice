@@ -3,18 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>Portal de Comissões V10</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
   <style>
-    body { background: #f4f6f9; }
-    .container-main { max-width: 1400px; margin: auto; }
-    #dashboard { display: none; }
-    .card-kpi { background: #0f172a; color: #fff; border: none; border-radius: 12px; }
-    .kpi { color: #60a5fa; font-size: 24px; font-weight: 700; }
-    .table { font-size: 13px; }
+    body {
+      background: #f4f6f9;
+    }
+
+    .container-main {
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    #dashboard {
+      display: none;
+    }
+
+    .card-kpi {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+    }
+
+    .kpi {
+      color: #60a5fa;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .table {
+      font-size: 13px;
+    }
+
     thead th {
       position: sticky;
       top: 0;
@@ -23,105 +52,415 @@
       white-space: nowrap;
       z-index: 1;
     }
-    .topbar button { margin-left: 8px; }
-    select[multiple] { min-height: 96px; }
+
+    .topbar button {
+      margin-left: 8px;
+    }
+
+    select[multiple] {
+      min-height: 96px;
+    }
+
+    /*
+      Barra horizontal localizada acima da tabela DETALHES.
+    */
+    .scroll-horizontal-top {
+      width: 100%;
+      height: 18px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin-bottom: 4px;
+      display: none;
+    }
+
+    .scroll-horizontal-top > div {
+      height: 1px;
+    }
+
+    /*
+      Área inferior que contém a tabela DETALHES.
+    */
+    #detTableScroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /*
+      Faz a tabela ocupar o espaço necessário para todas as colunas.
+      O min-width mantém a tabela ocupando pelo menos 100% da tela.
+    */
+    #detTable {
+      width: max-content;
+      min-width: 100%;
+      margin-bottom: 0;
+    }
+
+    #detTable th,
+    #detTable td {
+      white-space: nowrap;
+    }
+
+    /*
+      Aparência das barras no Google Chrome e Microsoft Edge.
+    */
+    .scroll-horizontal-top::-webkit-scrollbar,
+    #detTableScroll::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    .scroll-horizontal-top::-webkit-scrollbar-thumb,
+    #detTableScroll::-webkit-scrollbar-thumb {
+      background-color: #64748b;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    .scroll-horizontal-top::-webkit-scrollbar-track,
+    #detTableScroll::-webkit-scrollbar-track {
+      background-color: #e2e8f0;
+      border-radius: 6px;
+    }
 
     @media (max-width: 767.98px) {
-      .topbar { display: flex; flex-direction: column; gap: 8px; }
-      .topbar button { margin-left: 0; }
-      .filtro-coluna { width: 100%; }
+      .topbar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .topbar button {
+        margin-left: 0;
+      }
+
+      .filtro-coluna {
+        width: 100%;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="container-main p-3">
+
+    <!-- LOGIN -->
     <div id="login" class="col-md-4 mx-auto mt-5">
       <div class="card p-4 shadow">
         <h3>Portal de Comissões</h3>
-        <input id="codigo" class="form-control my-3" placeholder="Código do vendedor" autocomplete="off">
-        <button id="btnEntrar" class="btn btn-primary" type="button" onclick="entrar()" disabled>
+
+        <input
+          id="codigo"
+          class="form-control my-3"
+          placeholder="Código do vendedor"
+          autocomplete="off"
+        >
+
+        <button
+          id="btnEntrar"
+          class="btn btn-primary"
+          type="button"
+          onclick="entrar()"
+          disabled
+        >
           Carregando dados...
         </button>
+
         <div id="erroCarregamento" class="text-danger mt-2"></div>
       </div>
     </div>
 
+    <!-- DASHBOARD -->
     <div id="dashboard">
+
       <div class="d-flex justify-content-between align-items-center mb-3 gap-3">
         <div>
           <h2>Portal de Comissões</h2>
           <div id="representante"></div>
         </div>
+
         <div class="topbar">
-          <button class="btn btn-success" type="button" onclick="baixarMinhaBase()">📥 Baixar Minha Base</button>
-          <button class="btn btn-secondary" type="button" onclick="location.reload()">🔄 Trocar Vendedor</button>
+          <button
+            class="btn btn-success"
+            type="button"
+            onclick="baixarMinhaBase()"
+          >
+            📥 Baixar Minha Base
+          </button>
+
+          <button
+            class="btn btn-secondary"
+            type="button"
+            onclick="location.reload()"
+          >
+            🔄 Trocar Vendedor
+          </button>
         </div>
       </div>
 
+      <!-- CARDS -->
       <div class="row g-2 mb-3">
-        <div class="col-6 col-md-3"><div class="card card-kpi p-2"><small>Comissão</small><div id="kpiTotal" class="kpi"></div></div></div>
-        <div class="col-6 col-md-3"><div class="card card-kpi p-2"><small>Pedidos</small><div id="kpiPedidos" class="kpi"></div></div></div>
-        <div class="col-6 col-md-3"><div class="card card-kpi p-2"><small>Clientes</small><div id="kpiClientes" class="kpi"></div></div></div>
-        <div class="col-6 col-md-3"><div class="card card-kpi p-2"><small>CNPJs</small><div id="kpiCnpjs" class="kpi"></div></div></div>
+        <div class="col-6 col-md-3">
+          <div class="card card-kpi p-2">
+            <small>Comissão</small>
+            <div id="kpiTotal" class="kpi"></div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="card card-kpi p-2">
+            <small>Pedidos</small>
+            <div id="kpiPedidos" class="kpi"></div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="card card-kpi p-2">
+            <small>Clientes</small>
+            <div id="kpiClientes" class="kpi"></div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="card card-kpi p-2">
+            <small>CNPJs</small>
+            <div id="kpiCnpjs" class="kpi"></div>
+          </div>
+        </div>
       </div>
 
+      <!-- ABAS -->
       <ul class="nav nav-tabs">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#nf" type="button">EMITIR NF</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#det" type="button">DETALHES</button></li>
+        <li class="nav-item">
+          <button
+            class="nav-link active"
+            data-bs-toggle="tab"
+            data-bs-target="#nf"
+            type="button"
+          >
+            EMITIR NF
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-link"
+            data-bs-toggle="tab"
+            data-bs-target="#det"
+            type="button"
+          >
+            DETALHES
+          </button>
+        </li>
       </ul>
 
       <div class="tab-content bg-white border p-3">
+
+        <!-- ABA EMITIR NF -->
         <div class="tab-pane fade show active" id="nf">
+
           <h3 class="text-success mb-3" id="totalReceber"></h3>
+
           <div class="d-flex justify-content-end mb-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#nfFiltros">Filtros</button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              data-bs-toggle="collapse"
+              data-bs-target="#nfFiltros"
+            >
+              Filtros
+            </button>
           </div>
+
           <div class="collapse" id="nfFiltros">
             <div class="row g-2 mb-3">
-              <div class="col-md-2 filtro-coluna"><select id="nfAno" class="form-select" onchange="filtrarNf()"></select></div>
-              <div class="col-md-2 filtro-coluna"><select id="nfMes" class="form-select" multiple onchange="ajustarMeses('nfMes'); filtrarNf()"></select></div>
-              <div class="col filtro-coluna"><input id="nfPedido" class="form-control" placeholder="Pedido" oninput="filtrarNf()"></div>
-              <div class="col filtro-coluna"><input id="nfCliente" class="form-control" placeholder="Cliente" oninput="filtrarNf()"></div>
-              <div class="col filtro-coluna"><input id="nfMaterial" class="form-control" placeholder="Material" oninput="filtrarNf()"></div>
-              <div class="col filtro-coluna"><input id="nfCnpj" class="form-control" placeholder="CNPJ" oninput="filtrarNf()"></div>
-              <div class="col filtro-coluna"><input id="nfStatus" class="form-control" placeholder="Status" oninput="filtrarNf()"></div>
+
+              <div class="col-md-2 filtro-coluna">
+                <select
+                  id="nfAno"
+                  class="form-select"
+                  onchange="filtrarNf()"
+                ></select>
+              </div>
+
+              <div class="col-md-2 filtro-coluna">
+                <select
+                  id="nfMes"
+                  class="form-select"
+                  multiple
+                  onchange="ajustarMeses('nfMes'); filtrarNf()"
+                ></select>
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="nfPedido"
+                  class="form-control"
+                  placeholder="Pedido"
+                  oninput="filtrarNf()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="nfCliente"
+                  class="form-control"
+                  placeholder="Cliente"
+                  oninput="filtrarNf()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="nfMaterial"
+                  class="form-control"
+                  placeholder="Material"
+                  oninput="filtrarNf()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="nfCnpj"
+                  class="form-control"
+                  placeholder="CNPJ"
+                  oninput="filtrarNf()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="nfStatus"
+                  class="form-control"
+                  placeholder="Status"
+                  oninput="filtrarNf()"
+                >
+              </div>
+
             </div>
           </div>
+
           <div class="table-responsive">
             <table class="table table-striped">
-              <thead><tr><th>Descrição CD</th><th>Número do Pedido</th><th>CNPJ</th><th>Status</th><th>Data de Compensação</th><th>Comissão</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Descrição CD</th>
+                  <th>Número do Pedido</th>
+                  <th>CNPJ</th>
+                  <th>Status</th>
+                  <th>Data de Compensação</th>
+                  <th>Comissão</th>
+                </tr>
+              </thead>
+
               <tbody id="nfBody"></tbody>
             </table>
           </div>
         </div>
 
+        <!-- ABA DETALHES -->
         <div class="tab-pane fade" id="det">
+
           <div class="d-flex justify-content-end mb-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#detFiltros">Filtros</button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              data-bs-toggle="collapse"
+              data-bs-target="#detFiltros"
+            >
+              Filtros
+            </button>
           </div>
+
           <div class="collapse" id="detFiltros">
             <div class="row g-2 mb-3">
-              <div class="col-md-2 filtro-coluna"><select id="fAno" class="form-select" onchange="filtrar()"></select></div>
-              <div class="col-md-2 filtro-coluna"><select id="fMes" class="form-select" multiple onchange="ajustarMeses('fMes'); filtrar()"></select></div>
-              <div class="col filtro-coluna"><input id="fPedido" class="form-control" placeholder="Pedido" oninput="filtrar()"></div>
-              <div class="col filtro-coluna"><input id="fCliente" class="form-control" placeholder="Cliente" oninput="filtrar()"></div>
-              <div class="col filtro-coluna"><input id="fMaterial" class="form-control" placeholder="Material" oninput="filtrar()"></div>
-              <div class="col filtro-coluna"><input id="fCnpj" class="form-control" placeholder="CNPJ" oninput="filtrar()"></div>
-              <div class="col filtro-coluna"><input id="fStatus" class="form-control" placeholder="Status" oninput="filtrar()"></div>
+
+              <div class="col-md-2 filtro-coluna">
+                <select
+                  id="fAno"
+                  class="form-select"
+                  onchange="filtrar()"
+                ></select>
+              </div>
+
+              <div class="col-md-2 filtro-coluna">
+                <select
+                  id="fMes"
+                  class="form-select"
+                  multiple
+                  onchange="ajustarMeses('fMes'); filtrar()"
+                ></select>
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="fPedido"
+                  class="form-control"
+                  placeholder="Pedido"
+                  oninput="filtrar()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="fCliente"
+                  class="form-control"
+                  placeholder="Cliente"
+                  oninput="filtrar()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="fMaterial"
+                  class="form-control"
+                  placeholder="Material"
+                  oninput="filtrar()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="fCnpj"
+                  class="form-control"
+                  placeholder="CNPJ"
+                  oninput="filtrar()"
+                >
+              </div>
+
+              <div class="col filtro-coluna">
+                <input
+                  id="fStatus"
+                  class="form-control"
+                  placeholder="Status"
+                  oninput="filtrar()"
+                >
+              </div>
+
             </div>
           </div>
-          <div class="table-responsive">
-            <table class="table table-bordered table-hover">
+
+          <!-- BARRA HORIZONTAL SUPERIOR -->
+          <div id="detScrollTop" class="scroll-horizontal-top">
+            <div id="detScrollTopContent"></div>
+          </div>
+
+          <!-- TABELA DE DETALHES -->
+          <div id="detTableScroll" class="table-responsive">
+            <table
+              id="detTable"
+              class="table table-bordered table-hover"
+            >
               <thead id="thead"></thead>
               <tbody id="tbody"></tbody>
             </table>
           </div>
+
         </div>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
   <script>
     "use strict";
 
@@ -129,9 +468,13 @@
     let vendedor = [];
     let anos = [];
     let meses = [];
+    let sincronizandoRolagemDetalhes = false;
 
     const $ = (id) => document.getElementById(id);
 
+    /*
+      Protege os valores inseridos na tabela.
+    */
     function escaparHtml(valor) {
       return String(valor ?? "")
         .replaceAll("&", "&amp;")
@@ -141,6 +484,13 @@
         .replaceAll("'", "&#039;");
     }
 
+    /*
+      Normaliza títulos das colunas para evitar problemas com:
+      - acentos;
+      - espaços;
+      - letras maiúsculas;
+      - pontuação.
+    */
     function normalizarCabecalho(valor) {
       return String(valor ?? "")
         .normalize("NFD")
@@ -149,89 +499,222 @@
         .toLowerCase();
     }
 
+    /*
+      Procura uma determinada informação considerando diferentes
+      possibilidades de título da coluna.
+    */
     function obterCampo(item, nomesPossiveis) {
       const mapa = new Map(
-        Object.keys(item).map((chave) => [normalizarCabecalho(chave), chave])
+        Object.keys(item).map((chave) => [
+          normalizarCabecalho(chave),
+          chave
+        ])
       );
 
       for (const nome of nomesPossiveis) {
         const chaveReal = mapa.get(normalizarCabecalho(nome));
+
         if (chaveReal !== undefined) {
           const valor = item[chaveReal];
-          if (valor !== undefined && valor !== null && String(valor).trim() !== "") return valor;
+
+          if (
+            valor !== undefined &&
+            valor !== null &&
+            String(valor).trim() !== ""
+          ) {
+            return valor;
+          }
         }
       }
+
       return "";
     }
 
     function normalizarCodigo(valor) {
-      return String(valor ?? "").trim().replace(/\.0$/, "");
+      return String(valor ?? "")
+        .trim()
+        .replace(/\.0$/, "");
     }
 
     function numeroSeguro(valor) {
-      if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+      if (typeof valor === "number") {
+        return Number.isFinite(valor) ? valor : 0;
+      }
+
       let texto = String(valor ?? "").trim();
-      if (!texto) return 0;
-      texto = texto.replace(/R\$/gi, "").replace(/\s/g, "");
-      if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
+
+      if (!texto) {
+        return 0;
+      }
+
+      texto = texto
+        .replace(/R\$/gi, "")
+        .replace(/\s/g, "");
+
+      if (texto.includes(",")) {
+        texto = texto
+          .replace(/\./g, "")
+          .replace(",", ".");
+      }
+
       const numero = Number(texto);
+
       return Number.isFinite(numero) ? numero : 0;
     }
 
     function moeda(valor) {
-      return numeroSeguro(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      return numeroSeguro(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
     }
 
     function criarDataValida(ano, mes, dia) {
       const a = Number(ano);
       const m = Number(mes);
       const d = Number(dia);
-      if (!Number.isInteger(a) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+
+      if (
+        !Number.isInteger(a) ||
+        !Number.isInteger(m) ||
+        !Number.isInteger(d)
+      ) {
+        return null;
+      }
+
       const data = new Date(Date.UTC(a, m - 1, d));
-      if (data.getUTCFullYear() !== a || data.getUTCMonth() !== m - 1 || data.getUTCDate() !== d) return null;
+
+      if (
+        data.getUTCFullYear() !== a ||
+        data.getUTCMonth() !== m - 1 ||
+        data.getUTCDate() !== d
+      ) {
+        return null;
+      }
+
       return data;
     }
 
+    /*
+      Converte datas vindas do Excel ou em formato de texto.
+    */
     function converterParaData(valor) {
-      if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
-        return criarDataValida(valor.getFullYear(), valor.getMonth() + 1, valor.getDate());
+      if (
+        valor instanceof Date &&
+        !Number.isNaN(valor.getTime())
+      ) {
+        return criarDataValida(
+          valor.getFullYear(),
+          valor.getMonth() + 1,
+          valor.getDate()
+        );
       }
 
-      if (typeof valor === "number" && Number.isFinite(valor) && valor > 20000 && valor < 100000) {
-        const data = new Date(Date.UTC(1899, 11, 30) + Math.floor(valor) * 86400000);
-        return criarDataValida(data.getUTCFullYear(), data.getUTCMonth() + 1, data.getUTCDate());
+      /*
+        Data em número serial do Excel.
+      */
+      if (
+        typeof valor === "number" &&
+        Number.isFinite(valor) &&
+        valor > 20000 &&
+        valor < 100000
+      ) {
+        const data = new Date(
+          Date.UTC(1899, 11, 30) +
+          Math.floor(valor) * 86400000
+        );
+
+        return criarDataValida(
+          data.getUTCFullYear(),
+          data.getUTCMonth() + 1,
+          data.getUTCDate()
+        );
       }
 
       const texto = String(valor ?? "").trim();
-      if (!texto) return null;
 
-      const serial = Number(texto.replace(",", "."));
-      if (/^\d+(?:[.,]\d+)?$/.test(texto) && serial > 20000 && serial < 100000) {
-        const data = new Date(Date.UTC(1899, 11, 30) + Math.floor(serial) * 86400000);
-        return criarDataValida(data.getUTCFullYear(), data.getUTCMonth() + 1, data.getUTCDate());
+      if (!texto) {
+        return null;
       }
 
-      let partes = texto.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})(?:\s.*)?$/);
+      /*
+        Data serial do Excel armazenada como texto.
+      */
+      const serial = Number(texto.replace(",", "."));
+
+      if (
+        /^\d+(?:[.,]\d+)?$/.test(texto) &&
+        serial > 20000 &&
+        serial < 100000
+      ) {
+        const data = new Date(
+          Date.UTC(1899, 11, 30) +
+          Math.floor(serial) * 86400000
+        );
+
+        return criarDataValida(
+          data.getUTCFullYear(),
+          data.getUTCMonth() + 1,
+          data.getUTCDate()
+        );
+      }
+
+      /*
+        Formato brasileiro: DD/MM/AAAA ou DD-MM-AAAA.
+      */
+      let partes = texto.match(
+        /^(\d{1,2})\d{1,2}\d{2}|\d{4}(?:\s.*)?$/
+      );
+
       if (partes) {
         let ano = Number(partes[3]);
-        if (ano < 100) ano += ano >= 70 ? 1900 : 2000;
-        return criarDataValida(ano, partes[2], partes[1]);
+
+        if (ano < 100) {
+          ano += ano >= 70 ? 1900 : 2000;
+        }
+
+        return criarDataValida(
+          ano,
+          partes[2],
+          partes[1]
+        );
       }
 
-      partes = texto.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[T\s].*)?$/);
-      if (partes) return criarDataValida(partes[1], partes[2], partes[3]);
+      /*
+        Formato internacional: AAAA-MM-DD.
+      */
+      partes = texto.match(
+        /^(\d{4})\d{1,2}\d{1,2}(?:[T\s].*)?$/
+      );
+
+      if (partes) {
+        return criarDataValida(
+          partes[1],
+          partes[2],
+          partes[3]
+        );
+      }
 
       return null;
     }
 
     function formatarDataCompensacao(valor) {
       const data = converterParaData(valor);
-      if (!data) return String(valor ?? "").trim();
+
+      if (!data) {
+        return String(valor ?? "").trim();
+      }
+
       const dia = String(data.getUTCDate()).padStart(2, "0");
       const mes = String(data.getUTCMonth() + 1).padStart(2, "0");
-      return `${dia}/${mes}/${data.getUTCFullYear()}`;
+      const ano = data.getUTCFullYear();
+
+      return `${dia}/${mes}/${ano}`;
     }
 
+    /*
+      Procura a data de compensação em diferentes títulos de coluna.
+    */
     function obterDataCompensacao(item) {
       return obterCampo(item, [
         "Data de Compensação",
@@ -239,76 +722,277 @@
         "Data de Compensacao",
         "Data Compensacao",
         "Data de Compensação Texto",
-        "Data de Pagamento"
+        "Data de Pagamento",
+        "Data Pagamento",
+        "Data da Compensação",
+        "Data da Compensacao",
+        "Data",
+        "Dt. Compensação",
+        "Dt Compensação"
       ]);
     }
 
+    /*
+      Identifica o ano usando primeiro a coluna Ano.
+      Caso ela não exista, procura nas colunas de data.
+    */
     function obterAnoItem(item) {
-      const anoInformado = String(obterCampo(item, ["Ano"])).trim();
-      const encontrado = anoInformado.match(/(?:19|20)\d{2}/);
-      if (encontrado) return encontrado[0];
+      const anoBruto = obterCampo(item, [
+        "Ano",
+        "ANO",
+        "Ano de Compensação",
+        "Ano de Compensacao",
+        "Exercício",
+        "Exercicio"
+      ]);
 
-      const data = converterParaData(obterDataCompensacao(item));
-      return data ? String(data.getUTCFullYear()) : anoInformado;
+      if (
+        anoBruto !== undefined &&
+        anoBruto !== null &&
+        String(anoBruto).trim() !== ""
+      ) {
+        if (typeof anoBruto === "number") {
+          const anoNumerico = Math.trunc(anoBruto);
+
+          if (
+            anoNumerico >= 1900 &&
+            anoNumerico <= 2100
+          ) {
+            return String(anoNumerico);
+          }
+
+          const dataAno = converterParaData(anoBruto);
+
+          if (dataAno) {
+            return String(dataAno.getUTCFullYear());
+          }
+        }
+
+        const textoAno = String(anoBruto).trim();
+        const anoEncontrado = textoAno.match(
+          /\b(?:19|20)\d{2}\b/
+        );
+
+        if (anoEncontrado) {
+          return anoEncontrado[0];
+        }
+      }
+
+      const camposData = [
+        obterDataCompensacao(item),
+
+        obterCampo(item, [
+          "Data de Pagamento",
+          "Data Pagamento"
+        ]),
+
+        obterCampo(item, [
+          "Data do Pedido",
+          "Data Pedido"
+        ]),
+
+        obterCampo(item, [
+          "Data de Emissão",
+          "Data de Emissao",
+          "Data Emissão"
+        ]),
+
+        obterCampo(item, [
+          "Data"
+        ])
+      ];
+
+      for (const valorData of camposData) {
+        const data = converterParaData(valorData);
+
+        if (data) {
+          return String(data.getUTCFullYear());
+        }
+      }
+
+      return "";
     }
 
     function obterMesItem(item) {
-      return String(obterCampo(item, ["Mês", "Mes"])).trim();
+      const mesInformado = String(
+        obterCampo(item, ["Mês", "Mes"])
+      ).trim();
+
+      if (mesInformado) {
+        return mesInformado;
+      }
+
+      /*
+        Caso não exista uma coluna de mês, utiliza o mês
+        da data de compensação.
+      */
+      const data = converterParaData(
+        obterDataCompensacao(item)
+      );
+
+      if (!data) {
+        return "";
+      }
+
+      const nomesMeses = [
+        "Janeiro",
+        "Fevereiro",
+        "Março",
+        "Abril",
+        "Maio",
+        "Junho",
+        "Julho",
+        "Agosto",
+        "Setembro",
+        "Outubro",
+        "Novembro",
+        "Dezembro"
+      ];
+
+      return nomesMeses[data.getUTCMonth()];
     }
 
+    /*
+      Procura o arquivo Excel na mesma pasta do HTML.
+    */
     async function buscarArquivoExcel() {
-      const nomes = ["Resumo Comissões.xlsx", "ResumoComissões.xlsx", "Resumo Comissoes.xlsx", "ResumoComissoes.xls"];
+      const nomes = [
+        "Resumo Comissões.xlsx",
+        "ResumoComissões.xlsx",
+        "Resumo Comissoes.xlsx",
+        "ResumoComissoes.xlsx",
+        "Resumo Comissões.xls",
+        "ResumoComissões.xls",
+        "Resumo Comissoes.xls",
+        "ResumoComissoes.xls"
+      ];
+
       let ultimoErro;
 
       for (const nome of nomes) {
         try {
-          const resposta = await fetch(encodeURI(nome), { cache: "no-store" });
-          if (!resposta.ok) throw new Error(`${resposta.status} ${resposta.statusText}`);
+          const resposta = await fetch(
+            encodeURI(nome),
+            { cache: "no-store" }
+          );
+
+          if (!resposta.ok) {
+            throw new Error(
+              `${resposta.status} ${resposta.statusText}`
+            );
+          }
+
           return await resposta.arrayBuffer();
         } catch (erro) {
           ultimoErro = erro;
         }
       }
-      throw ultimoErro || new Error("Arquivo Excel não encontrado.");
+
+      throw ultimoErro ||
+        new Error("Arquivo Excel não encontrado.");
     }
 
+    /*
+      Carrega todas as abas do arquivo Excel.
+      Isso permite reunir, por exemplo, abas separadas por ano.
+    */
     async function carregarDados() {
       try {
         const buffer = await buscarArquivoExcel();
-        const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
-        const primeiraPlanilha = workbook.Sheets[workbook.SheetNames[0]];
 
-        dados = XLSX.utils.sheet_to_json(primeiraPlanilha, {
-          defval: "",
-          raw: true,
-          blankrows: false
+        const workbook = XLSX.read(buffer, {
+          type: "array",
+          cellDates: true
         });
 
-        if (!dados.length) throw new Error("A primeira planilha do arquivo está vazia.");
+        dados = workbook.SheetNames.flatMap(
+          (nomePlanilha) => {
+            const planilha =
+              workbook.Sheets[nomePlanilha];
+
+            const registros =
+              XLSX.utils.sheet_to_json(planilha, {
+                defval: "",
+                raw: true,
+                blankrows: false
+              });
+
+            return registros.map((registro) => ({
+              ...registro,
+              "__Planilha": nomePlanilha
+            }));
+          }
+        );
+
+        if (!dados.length) {
+          throw new Error(
+            "Nenhuma informação foi encontrada nas planilhas."
+          );
+        }
+
+        const anosEncontrados = [
+          ...new Set(
+            dados
+              .map(obterAnoItem)
+              .filter(Boolean)
+          )
+        ].sort((a, b) => Number(a) - Number(b));
+
+        console.log(
+          "Planilhas encontradas:",
+          workbook.SheetNames
+        );
+
+        console.log(
+          "Total de registros carregados:",
+          dados.length
+        );
+
+        console.log(
+          "Anos encontrados:",
+          anosEncontrados
+        );
 
         $("btnEntrar").disabled = false;
         $("btnEntrar").textContent = "Entrar";
         $("erroCarregamento").textContent = "";
       } catch (erro) {
-        console.error("Erro ao carregar a planilha:", erro);
+        console.error(
+          "Erro ao carregar a planilha:",
+          erro
+        );
+
         $("btnEntrar").disabled = true;
-        $("btnEntrar").textContent = "Erro ao carregar";
+        $("btnEntrar").textContent =
+          "Erro ao carregar";
+
         $("erroCarregamento").textContent =
-          "Não foi possível carregar o arquivo Excel. Abra o portal por um servidor local e mantenha o Excel na mesma pasta do HTML.";
+          "Não foi possível carregar o arquivo Excel. " +
+          "Abra o portal por um servidor local e mantenha " +
+          "o Excel na mesma pasta do HTML.";
       }
     }
 
     function entrar() {
-      const codigo = normalizarCodigo($("codigo").value);
+      const codigo = normalizarCodigo(
+        $("codigo").value
+      );
+
       if (!codigo) {
         alert("Informe o código do vendedor.");
         $("codigo").focus();
         return;
       }
 
-      vendedor = dados.filter((item) =>
-        normalizarCodigo(obterCampo(item, ["Vendedor", "Código do Vendedor", "Codigo do Vendedor"])) === codigo
-      );
+      vendedor = dados.filter((item) => {
+        const codigoItem = obterCampo(item, [
+          "Vendedor",
+          "Código do Vendedor",
+          "Codigo do Vendedor"
+        ]);
+
+        return normalizarCodigo(codigoItem) === codigo;
+      });
 
       if (!vendedor.length) {
         alert("Vendedor não encontrado.");
@@ -317,29 +1001,82 @@
 
       $("login").style.display = "none";
       $("dashboard").style.display = "block";
+
       montaFiltrosAnoMes();
       render(vendedor);
     }
 
     function montaFiltrosAnoMes() {
-      anos = [...new Set(vendedor.map(obterAnoItem).filter(Boolean))]
-        .sort((a, b) => Number(b) - Number(a));
+      anos = [
+        ...new Set(
+          vendedor
+            .map(obterAnoItem)
+            .filter(Boolean)
+        )
+      ].sort((a, b) => Number(b) - Number(a));
 
-      const opcoesAno = '<option value="">Todos os anos</option>' +
-        anos.map((ano) => `<option value="${escaparHtml(ano)}">${escaparHtml(ano)}</option>`).join("");
+      const opcoesAno =
+        '<option value="">Todos os anos</option>' +
+        anos
+          .map(
+            (ano) =>
+              `<option value="${escaparHtml(ano)}">` +
+              `${escaparHtml(ano)}` +
+              "</option>"
+          )
+          .join("");
 
       $("fAno").innerHTML = opcoesAno;
       $("nfAno").innerHTML = opcoesAno;
 
-      const ordemMeses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-      meses = [...new Set(vendedor.map(obterMesItem).filter(Boolean))].sort((a, b) => {
-        const indiceA = ordemMeses.indexOf(a.toLowerCase());
-        const indiceB = ordemMeses.indexOf(b.toLowerCase());
-        return (indiceA === -1 ? 99 : indiceA) - (indiceB === -1 ? 99 : indiceB);
+      const ordemMeses = [
+        "janeiro",
+        "fevereiro",
+        "março",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro"
+      ];
+
+      meses = [
+        ...new Set(
+          vendedor
+            .map(obterMesItem)
+            .filter(Boolean)
+        )
+      ].sort((a, b) => {
+        const indiceA = ordemMeses.indexOf(
+          String(a).toLowerCase()
+        );
+
+        const indiceB = ordemMeses.indexOf(
+          String(b).toLowerCase()
+        );
+
+        return (
+          (indiceA === -1 ? 99 : indiceA) -
+          (indiceB === -1 ? 99 : indiceB)
+        );
       });
 
-      const opcoesMes = '<option value="__TODOS__" selected>Todos os meses</option>' +
-        meses.map((mes) => `<option value="${escaparHtml(mes)}">${escaparHtml(mes)}</option>`).join("");
+      const opcoesMes =
+        '<option value="__TODOS__" selected>' +
+        "Todos os meses" +
+        "</option>" +
+        meses
+          .map(
+            (mes) =>
+              `<option value="${escaparHtml(mes)}">` +
+              `${escaparHtml(mes)}` +
+              "</option>"
+          )
+          .join("");
 
       $("fMes").innerHTML = opcoesMes;
       $("nfMes").innerHTML = opcoesMes;
@@ -347,78 +1084,245 @@
 
     function ajustarMeses(id) {
       const elemento = $(id);
-      if (!elemento) return;
-      const opcaoTodos = elemento.querySelector('option[value="__TODOS__"]');
-      const selecionados = Array.from(elemento.selectedOptions);
-      const todosSelecionado = selecionados.some((opcao) => opcao.value === "__TODOS__");
 
-      if (todosSelecionado && selecionados.length > 1) {
-        Array.from(elemento.options).forEach((opcao) => opcao.selected = opcao.value === "__TODOS__");
-      } else if (selecionados.some((opcao) => opcao.value !== "__TODOS__")) {
-        if (opcaoTodos) opcaoTodos.selected = false;
+      if (!elemento) {
+        return;
       }
-      if (!elemento.selectedOptions.length && opcaoTodos) opcaoTodos.selected = true;
+
+      const opcaoTodos = elemento.querySelector(
+        'option[value="__TODOS__"]'
+      );
+
+      const selecionados = Array.from(
+        elemento.selectedOptions
+      );
+
+      const todosSelecionado = selecionados.some(
+        (opcao) => opcao.value === "__TODOS__"
+      );
+
+      if (
+        todosSelecionado &&
+        selecionados.length > 1
+      ) {
+        Array.from(elemento.options).forEach(
+          (opcao) => {
+            opcao.selected =
+              opcao.value === "__TODOS__";
+          }
+        );
+      } else if (
+        selecionados.some(
+          (opcao) => opcao.value !== "__TODOS__"
+        )
+      ) {
+        if (opcaoTodos) {
+          opcaoTodos.selected = false;
+        }
+      }
+
+      if (
+        !elemento.selectedOptions.length &&
+        opcaoTodos
+      ) {
+        opcaoTodos.selected = true;
+      }
     }
 
     function valoresSelecionados(id) {
       const elemento = $(id);
-      return elemento ? Array.from(elemento.selectedOptions).map((opcao) => String(opcao.value).trim().toLowerCase()) : [];
+
+      if (!elemento) {
+        return [];
+      }
+
+      return Array.from(elemento.selectedOptions)
+        .map((opcao) =>
+          String(opcao.value)
+            .trim()
+            .toLowerCase()
+        );
     }
 
     function valorInput(id) {
       const elemento = $(id);
-      return elemento ? String(elemento.value ?? "").trim().toLowerCase() : "";
+
+      return elemento
+        ? String(elemento.value ?? "")
+            .trim()
+            .toLowerCase()
+        : "";
     }
 
     function textoCampo(item, nomes) {
-      return String(obterCampo(item, nomes) ?? "").toLowerCase();
+      return String(
+        obterCampo(item, nomes) ?? ""
+      ).toLowerCase();
     }
 
     function passaFiltros(item, prefixo) {
       const ano = valorInput(prefixo + "Ano");
-      const mesesSelecionados = valoresSelecionados(prefixo + "Mes");
-      const pedido = valorInput(prefixo + "Pedido");
-      const cliente = valorInput(prefixo + "Cliente");
-      const material = valorInput(prefixo + "Material");
-      const cnpj = valorInput(prefixo + "Cnpj");
-      const status = valorInput(prefixo + "Status");
 
-      if (ano && obterAnoItem(item).toLowerCase() !== ano) return false;
-      if (mesesSelecionados.length && !mesesSelecionados.includes("__todos__") && !mesesSelecionados.includes(obterMesItem(item).toLowerCase())) return false;
+      const mesesSelecionados =
+        valoresSelecionados(prefixo + "Mes");
+
+      const pedido =
+        valorInput(prefixo + "Pedido");
+
+      const cliente =
+        valorInput(prefixo + "Cliente");
+
+      const material =
+        valorInput(prefixo + "Material");
+
+      const cnpj =
+        valorInput(prefixo + "Cnpj");
+
+      const status =
+        valorInput(prefixo + "Status");
+
+      if (
+        ano &&
+        obterAnoItem(item).toLowerCase() !== ano
+      ) {
+        return false;
+      }
+
+      const mesItem =
+        obterMesItem(item).toLowerCase();
+
+      if (
+        mesesSelecionados.length &&
+        !mesesSelecionados.includes("__todos__") &&
+        !mesesSelecionados.includes(mesItem)
+      ) {
+        return false;
+      }
 
       return (
-        textoCampo(item, ["Número do Pedido", "Numero do Pedido", "Pedido"]).includes(pedido) &&
-        textoCampo(item, ["Descrição Cliente", "Descricao Cliente", "Cliente"]).includes(cliente) &&
-        textoCampo(item, ["Texto breve material", "Material"]).includes(material) &&
-        textoCampo(item, ["CNPJ"]).includes(cnpj) &&
-        textoCampo(item, ["Status"]).includes(status)
+        textoCampo(item, [
+          "Número do Pedido",
+          "Numero do Pedido",
+          "Pedido"
+        ]).includes(pedido) &&
+
+        textoCampo(item, [
+          "Descrição Cliente",
+          "Descricao Cliente",
+          "Cliente"
+        ]).includes(cliente) &&
+
+        textoCampo(item, [
+          "Texto breve material",
+          "Material"
+        ]).includes(material) &&
+
+        textoCampo(item, [
+          "CNPJ"
+        ]).includes(cnpj) &&
+
+        textoCampo(item, [
+          "Status"
+        ]).includes(status)
       );
     }
 
     function listaFiltrada(prefixo) {
-      return vendedor.filter((item) => passaFiltros(item, prefixo));
+      return vendedor.filter(
+        (item) => passaFiltros(item, prefixo)
+      );
     }
 
     function atualizarCards(lista) {
-      const total = lista.reduce((soma, item) => soma + numeroSeguro(obterCampo(item, ["Valor comissão", "Valor comissao", "Comissão", "Comissao"])), 0);
+      const total = lista.reduce(
+        (soma, item) => {
+          const comissao = obterCampo(item, [
+            "Valor comissão",
+            "Valor comissao",
+            "Comissão",
+            "Comissao"
+          ]);
+
+          return soma + numeroSeguro(comissao);
+        },
+        0
+      );
+
       $("kpiTotal").textContent = moeda(total);
-      $("totalReceber").textContent = "TOTAL A RECEBER: " + moeda(total);
-      $("kpiPedidos").textContent = new Set(lista.map((item) => obterCampo(item, ["Número do Pedido", "Numero do Pedido", "Pedido"])).filter(Boolean)).size;
-      $("kpiClientes").textContent = new Set(lista.map((item) => obterCampo(item, ["Descrição Cliente", "Descricao Cliente", "Cliente"])).filter(Boolean)).size;
-      $("kpiCnpjs").textContent = new Set(lista.map((item) => obterCampo(item, ["CNPJ"])).filter(Boolean)).size;
+
+      $("totalReceber").textContent =
+        "TOTAL A RECEBER: " + moeda(total);
+
+      $("kpiPedidos").textContent =
+        new Set(
+          lista
+            .map((item) =>
+              obterCampo(item, [
+                "Número do Pedido",
+                "Numero do Pedido",
+                "Pedido"
+              ])
+            )
+            .filter(Boolean)
+        ).size;
+
+      $("kpiClientes").textContent =
+        new Set(
+          lista
+            .map((item) =>
+              obterCampo(item, [
+                "Descrição Cliente",
+                "Descricao Cliente",
+                "Cliente"
+              ])
+            )
+            .filter(Boolean)
+        ).size;
+
+      $("kpiCnpjs").textContent =
+        new Set(
+          lista
+            .map((item) =>
+              obterCampo(item, ["CNPJ"])
+            )
+            .filter(Boolean)
+        ).size;
     }
 
     function renderNf(lista) {
       const consolidado = {};
 
       lista.forEach((item) => {
-        const pedido = String(obterCampo(item, ["Número do Pedido", "Numero do Pedido", "Pedido"]));
-        const cnpj = String(obterCampo(item, ["CNPJ"]));
-        const chave = `${pedido}|${cnpj}`;
+        const ano = obterAnoItem(item);
+
+        const pedido = String(
+          obterCampo(item, [
+            "Número do Pedido",
+            "Numero do Pedido",
+            "Pedido"
+          ])
+        );
+
+        const cnpj = String(
+          obterCampo(item, ["CNPJ"])
+        );
+
+        /*
+          O ano faz parte da chave para não misturar
+          registros iguais de anos diferentes.
+        */
+        const chave =
+          `${ano}|${pedido}|${cnpj}`;
 
         if (!consolidado[chave]) {
           consolidado[chave] = {
-            descricaoCD: obterCampo(item, ["Descrição CD", "Descricao CD"]),
+            ano,
+
+            descricaoCD: obterCampo(item, [
+              "Descrição CD",
+              "Descricao CD"
+            ]),
+
             pedido,
             cnpj,
             statuses: new Set(),
@@ -427,64 +1331,237 @@
           };
         }
 
-        const status = String(obterCampo(item, ["Status"])).trim();
-        if (status) consolidado[chave].statuses.add(status);
+        const status = String(
+          obterCampo(item, ["Status"])
+        ).trim();
 
-        const dataCompensacao = formatarDataCompensacao(obterDataCompensacao(item));
-        if (dataCompensacao) consolidado[chave].datasCompensacao.add(dataCompensacao);
+        if (status) {
+          consolidado[chave].statuses.add(status);
+        }
 
-        consolidado[chave].comissao += numeroSeguro(obterCampo(item, ["Valor comissão", "Valor comissao", "Comissão", "Comissao"]));
+        const dataCompensacao =
+          formatarDataCompensacao(
+            obterDataCompensacao(item)
+          );
+
+        if (dataCompensacao) {
+          consolidado[chave]
+            .datasCompensacao
+            .add(dataCompensacao);
+        }
+
+        consolidado[chave].comissao +=
+          numeroSeguro(
+            obterCampo(item, [
+              "Valor comissão",
+              "Valor comissao",
+              "Comissão",
+              "Comissao"
+            ])
+          );
       });
 
       const linhas = Object.values(consolidado);
+
       $("nfBody").innerHTML = linhas.length
-        ? linhas.map((item) => `
+        ? linhas
+            .map(
+              (item) => `
+                <tr>
+                  <td>${escaparHtml(item.descricaoCD)}</td>
+                  <td>${escaparHtml(item.pedido)}</td>
+                  <td>${escaparHtml(item.cnpj)}</td>
+                  <td>
+                    ${escaparHtml(
+                      Array.from(item.statuses).join(", ")
+                    )}
+                  </td>
+                  <td>
+                    ${escaparHtml(
+                      Array.from(
+                        item.datasCompensacao
+                      ).join(", ")
+                    )}
+                  </td>
+                  <td>${moeda(item.comissao)}</td>
+                </tr>
+              `
+            )
+            .join("")
+        : `
             <tr>
-              <td>${escaparHtml(item.descricaoCD)}</td>
-              <td>${escaparHtml(item.pedido)}</td>
-              <td>${escaparHtml(item.cnpj)}</td>
-              <td>${escaparHtml(Array.from(item.statuses).join(", "))}</td>
-              <td>${escaparHtml(Array.from(item.datasCompensacao).join(", "))}</td>
-              <td>${moeda(item.comissao)}</td>
-            </tr>`).join("")
-        : '<tr><td colspan="6" class="text-center text-muted">Nenhum registro encontrado.</td></tr>';
+              <td
+                colspan="6"
+                class="text-center text-muted"
+              >
+                Nenhum registro encontrado.
+              </td>
+            </tr>
+          `;
     }
 
     function ehColunaDataCompensacao(coluna) {
       const nome = normalizarCabecalho(coluna);
+
       return [
         "datadecompensacao",
         "datacompensacao",
         "datadecompensacaotexto",
-        "datadepagamento"
+        "datadepagamento",
+        "datapagamento",
+        "datadacompensacao",
+        "dtcompensacao"
       ].includes(nome);
+    }
+
+    /*
+      Calcula a largura da tabela e configura a barra superior.
+    */
+    function configurarRolagemDetalhes() {
+      const barraSuperior =
+        $("detScrollTop");
+
+      const conteudoSuperior =
+        $("detScrollTopContent");
+
+      const areaTabela =
+        $("detTableScroll");
+
+      const tabela =
+        $("detTable");
+
+      if (
+        !barraSuperior ||
+        !conteudoSuperior ||
+        !areaTabela ||
+        !tabela
+      ) {
+        return;
+      }
+
+      const larguraTabela = tabela.scrollWidth;
+      const larguraVisivel = areaTabela.clientWidth;
+
+      conteudoSuperior.style.width =
+        `${larguraTabela}px`;
+
+      const necessitaRolagem =
+        larguraTabela > larguraVisivel + 1;
+
+      barraSuperior.style.display =
+        necessitaRolagem ? "block" : "none";
+
+      if (necessitaRolagem) {
+        barraSuperior.scrollLeft =
+          areaTabela.scrollLeft;
+      } else {
+        barraSuperior.scrollLeft = 0;
+        areaTabela.scrollLeft = 0;
+      }
     }
 
     function montaDetalhes(lista) {
       if (!lista.length) {
         $("thead").innerHTML = "";
-        $("tbody").innerHTML = '<tr><td class="text-center text-muted">Nenhum registro encontrado.</td></tr>';
+
+        $("tbody").innerHTML = `
+          <tr>
+            <td class="text-center text-muted">
+              Nenhum registro encontrado.
+            </td>
+          </tr>
+        `;
+
+        requestAnimationFrame(
+          configurarRolagemDetalhes
+        );
+
         return;
       }
 
-      const colunasExcluidas = new Set([normalizarCabecalho("Vendedor Padrão")]);
-      const colunas = [...new Set(lista.flatMap((registro) => Object.keys(registro)))]
-        .filter((coluna) => !colunasExcluidas.has(normalizarCabecalho(coluna)));
+      const colunasExcluidas = new Set([
+        normalizarCabecalho(
+          "Vendedor Padrão"
+        ),
 
-      $("thead").innerHTML = "<tr>" + colunas.map((coluna) => `<th>${escaparHtml(coluna)}</th>`).join("") + "</tr>";
+        /*
+          A coluna auxiliar informa de qual aba
+          o registro foi importado. Remova esta linha
+          caso queira exibir a coluna __Planilha.
+        */
+        normalizarCabecalho(
+          "__Planilha"
+        )
+      ]);
 
-      $("tbody").innerHTML = lista.map((registro) =>
-        "<tr>" + colunas.map((coluna) => {
-          let valor = registro[coluna];
-          if (ehColunaDataCompensacao(coluna)) valor = formatarDataCompensacao(valor);
-          return `<td>${escaparHtml(valor)}</td>`;
-        }).join("") + "</tr>"
-      ).join("");
+      const colunas = [
+        ...new Set(
+          lista.flatMap(
+            (registro) => Object.keys(registro)
+          )
+        )
+      ].filter(
+        (coluna) =>
+          !colunasExcluidas.has(
+            normalizarCabecalho(coluna)
+          )
+      );
+
+      $("thead").innerHTML =
+        "<tr>" +
+        colunas
+          .map(
+            (coluna) =>
+              `<th>${escaparHtml(coluna)}</th>`
+          )
+          .join("") +
+        "</tr>";
+
+      $("tbody").innerHTML = lista
+        .map((registro) => {
+          const celulas = colunas
+            .map((coluna) => {
+              let valor = registro[coluna];
+
+              if (
+                ehColunaDataCompensacao(coluna)
+              ) {
+                valor =
+                  formatarDataCompensacao(valor);
+              }
+
+              return (
+                `<td>${escaparHtml(valor)}</td>`
+              );
+            })
+            .join("");
+
+          return `<tr>${celulas}</tr>`;
+        })
+        .join("");
+
+      /*
+        Espera o navegador montar a tabela antes
+        de calcular sua largura.
+      */
+      requestAnimationFrame(
+        configurarRolagemDetalhes
+      );
     }
 
     function render(lista) {
-      const nome = obterCampo(lista[0] ?? {}, ["Vendedor Padrão", "Vendedor Padrao", "Nome do Vendedor"]);
-      $("representante").innerHTML = `<strong>${escaparHtml(nome)}</strong>`;
+      const nome = obterCampo(
+        lista[0] ?? {},
+        [
+          "Vendedor Padrão",
+          "Vendedor Padrao",
+          "Nome do Vendedor"
+        ]
+      );
+
+      $("representante").innerHTML =
+        `<strong>${escaparHtml(nome)}</strong>`;
+
       atualizarCards(lista);
       renderNf(lista);
       montaDetalhes(lista);
@@ -492,37 +1569,189 @@
 
     function filtrar() {
       const lista = listaFiltrada("f");
+
       atualizarCards(lista);
       montaDetalhes(lista);
     }
 
     function filtrarNf() {
       const lista = listaFiltrada("nf");
+
       atualizarCards(lista);
       renderNf(lista);
     }
 
     function baixarMinhaBase() {
-      if (!vendedor.length) return;
+      if (!vendedor.length) {
+        return;
+      }
 
-      const baseExportacao = vendedor.map((registro) => {
-        const copia = { ...registro };
-        Object.keys(copia).forEach((coluna) => {
-          if (ehColunaDataCompensacao(coluna)) copia[coluna] = formatarDataCompensacao(copia[coluna]);
-        });
-        return copia;
-      });
+      const baseExportacao = vendedor.map(
+        (registro) => {
+          const copia = { ...registro };
 
-      const worksheet = XLSX.utils.json_to_sheet(baseExportacao);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Detalhes");
-      const codigo = normalizarCodigo($("codigo").value) || "Vendedor";
-      XLSX.writeFile(workbook, `Minha_Base_${codigo}.xlsx`);
+          /*
+            A coluna auxiliar não será exportada.
+          */
+          delete copia.__Planilha;
+
+          Object.keys(copia).forEach(
+            (coluna) => {
+              if (
+                ehColunaDataCompensacao(coluna)
+              ) {
+                copia[coluna] =
+                  formatarDataCompensacao(
+                    copia[coluna]
+                  );
+              }
+            }
+          );
+
+          return copia;
+        }
+      );
+
+      const worksheet =
+        XLSX.utils.json_to_sheet(
+          baseExportacao
+        );
+
+      const workbook =
+        XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Detalhes"
+      );
+
+      const codigo =
+        normalizarCodigo(
+          $("codigo").value
+        ) || "Vendedor";
+
+      XLSX.writeFile(
+        workbook,
+        `Minha_Base_${codigo}.xlsx`
+      );
     }
 
-    $("codigo").addEventListener("keydown", (evento) => {
-      if (evento.key === "Enter" && !$("btnEntrar").disabled) entrar();
-    });
+    /*
+      Permite entrar pressionando Enter.
+    */
+    $("codigo").addEventListener(
+      "keydown",
+      (evento) => {
+        if (
+          evento.key === "Enter" &&
+          !$("btnEntrar").disabled
+        ) {
+          entrar();
+        }
+      }
+    );
+
+    /*
+      Ao mover a barra superior, move a tabela.
+    */
+    $("detScrollTop").addEventListener(
+      "scroll",
+      () => {
+        if (sincronizandoRolagemDetalhes) {
+          return;
+        }
+
+        sincronizandoRolagemDetalhes = true;
+
+        $("detTableScroll").scrollLeft =
+          $("detScrollTop").scrollLeft;
+
+        requestAnimationFrame(() => {
+          sincronizandoRolagemDetalhes = false;
+        });
+      }
+    );
+
+    /*
+      Ao mover a barra inferior, move a barra superior.
+    */
+    $("detTableScroll").addEventListener(
+      "scroll",
+      () => {
+        if (sincronizandoRolagemDetalhes) {
+          return;
+        }
+
+        sincronizandoRolagemDetalhes = true;
+
+        $("detScrollTop").scrollLeft =
+          $("detTableScroll").scrollLeft;
+
+        requestAnimationFrame(() => {
+          sincronizandoRolagemDetalhes = false;
+        });
+      }
+    );
+
+    /*
+      Recalcula a largura ao redimensionar a janela.
+    */
+    window.addEventListener(
+      "resize",
+      () => {
+        requestAnimationFrame(
+          configurarRolagemDetalhes
+        );
+      }
+    );
+
+    /*
+      Recalcula a barra quando a guia DETALHES é aberta.
+      É necessário porque a tabela começa oculta.
+    */
+    const botaoAbaDetalhes =
+      document.querySelector(
+        '[data-bs-target="#det"]'
+      );
+
+    if (botaoAbaDetalhes) {
+      botaoAbaDetalhes.addEventListener(
+        "shown.bs.tab",
+        () => {
+          requestAnimationFrame(
+            configurarRolagemDetalhes
+          );
+        }
+      );
+    }
+
+    /*
+      Recalcula a largura depois que os filtros
+      da aba DETALHES são abertos ou fechados.
+    */
+    const filtrosDetalhes =
+      $("detFiltros");
+
+    if (filtrosDetalhes) {
+      filtrosDetalhes.addEventListener(
+        "shown.bs.collapse",
+        () => {
+          requestAnimationFrame(
+            configurarRolagemDetalhes
+          );
+        }
+      );
+
+      filtrosDetalhes.addEventListener(
+        "hidden.bs.collapse",
+        () => {
+          requestAnimationFrame(
+            configurarRolagemDetalhes
+          );
+        }
+      );
+    }
 
     carregarDados();
   </script>
